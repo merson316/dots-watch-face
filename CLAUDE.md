@@ -31,11 +31,11 @@ Checked on 2026-12-25, on a Wear OS 7.0 (API 37) emulator at 456 x 456:
 - Ring with all five panels, and Modules, draw awake and always-on. Each was tested as a build with other defaults, not through the editor.
 - The original build was rejected: only one setting may list `complicationSlotIds`. Slot 1 is now listed under both layouts, not under Panel.
 
-Known bugs from that test:
-- Battery shows `84`, without the % sign.
-- Modules: the right slot is empty. The step provider sent no data for the default type GOAL_PROGRESS.
-- Modules: the bottom of the red left circle is cut off.
-- Moon: the caption said "waning", but the picture was lit on the right, like a waxing moon.
+Fixed after that test, and confirmed on the emulator:
+- `[MOON_PHASE_POSITION]` is a decimal from 0 to 28 (such as 15.917), so it is rounded before it picks an image.
+- The battery sends plain `84`. Slot 2 adds the % sign to a bare number that is close to `[BATTERY_PERCENT]`.
+- The system step provider only offers SHORT_TEXT, so slot 4 starts with that type and has no ring. The ring still draws for apps that send GOAL_PROGRESS or RANGED_VALUE.
+- A slot clips its drawing to its bounds. The bounds of slot 1 now hold the whole disc.
 
 Not tested yet: a real watch, the watch face editor, weather data.
 
@@ -49,8 +49,6 @@ Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`
 | `complicationSlotIds` hides a slot when its option is not selected | Slots also guard their drawing by layout, so they go blank instead. The editor would still list them. |
 | `childSettingIds="panel"` shows Panel for Ring only | Cosmetic. Panel has no effect in Modules. |
 | A `0.1 N` dash with round caps draws separate round dots (confirmed on the emulator) | Swap to images, or an arc with `renderMode="MASK"` over a dot image |
-| A bitmap font `Word` such as "16" is matched before the single characters 1 and 6 (moon) | Use a Condition with one image per phase |
-| Battery sends its text with a % sign | Add the sign in the template for slot 2 |
 | `WEATHER.HOURS.1` is the next hour | Shift the index in the Hours panel |
 
 ## Design rules

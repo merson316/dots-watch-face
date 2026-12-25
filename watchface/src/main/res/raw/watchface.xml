@@ -628,13 +628,13 @@
                 <PartText x="76" y="206" width="100" height="100" alpha="255">
                   <Variant mode="AMBIENT" target="alpha" value="0"/>
                   <Text align="CENTER" maxLines="1">
-                    <BitmapFont family="moon" size="100"><Template>%s<Parameter expression="[MOON_PHASE_POSITION]"/></Template></BitmapFont>
+                    <BitmapFont family="moon" size="100"><Template>%s<Parameter expression="round([MOON_PHASE_POSITION])"/></Template></BitmapFont>
                   </Text>
                 </PartText>
                 <PartText x="76" y="206" width="100" height="100" alpha="0">
                   <Variant mode="AMBIENT" target="alpha" value="255"/>
                   <Text align="CENTER" maxLines="1">
-                    <BitmapFont family="moon_dim" size="100"><Template>%s<Parameter expression="[MOON_PHASE_POSITION]"/></Template></BitmapFont>
+                    <BitmapFont family="moon_dim" size="100"><Template>%s<Parameter expression="round([MOON_PHASE_POSITION])"/></Template></BitmapFont>
                   </Text>
                 </PartText>
                 <PartText x="51" y="302" width="150" height="34">
@@ -975,7 +975,7 @@
     </ListConfiguration>
     <ComplicationSlot slotId="1" name="left" displayName="slot_left" x="54" y="214" width="144" height="124" supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
       <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
-      <BoundingRoundBox x="2" y="2" width="140" height="120" cornerRadius="10" outlinePadding="2"/>
+      <BoundingRoundBox x="0" y="0" width="144" height="124" cornerRadius="10" outlinePadding="2"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="SHORT_TEXT">
         <Group name="by_layout" x="0" y="0" width="144" height="124">
@@ -1409,11 +1409,25 @@
                     <Transform target="endX" value="56.1 + (clamp(round((clamp([COMPLICATION.RANGED_VALUE_VALUE], [COMPLICATION.RANGED_VALUE_MIN], [COMPLICATION.RANGED_VALUE_MAX]) - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 10), 1, 10) - 1) * 15"/>
                   </Line>
                 </PartDraw>
-                <PartText x="44" y="19" width="160" height="35">
-                  <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                    <Font family="jetbrains_mono_bold" size="25" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
-                  </Text>
-                </PartText>
+                <Condition>
+                  <Expressions>
+                    <Expression name="c18_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null && textLength([COMPLICATION.TEXT]) == ([COMPLICATION.RANGED_VALUE_VALUE] >= 100 ? 3 : ([COMPLICATION.RANGED_VALUE_VALUE] >= 10 ? 2 : 1))]]></Expression>
+                  </Expressions>
+                  <Compare expression="c18_0">
+                    <PartText x="44" y="19" width="160" height="35">
+                      <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                        <Font family="jetbrains_mono_bold" size="25" minSize="20" color="#F4F4F4"><Template>%s%%<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="44" y="19" width="160" height="35">
+                      <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                        <Font family="jetbrains_mono_bold" size="25" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
               </Group>
             </ListOption>
             <ListOption id="modules">
@@ -1432,11 +1446,25 @@
                     <Transform target="endX" value="38.1 + (clamp(round((clamp([COMPLICATION.RANGED_VALUE_VALUE], [COMPLICATION.RANGED_VALUE_MIN], [COMPLICATION.RANGED_VALUE_MAX]) - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 10), 1, 10) - 1) * 12"/>
                   </Line>
                 </PartDraw>
-                <PartText x="160" y="9" width="76" height="36">
-                  <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                    <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
-                  </Text>
-                </PartText>
+                <Condition>
+                  <Expressions>
+                    <Expression name="c19_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null && textLength([COMPLICATION.TEXT]) == ([COMPLICATION.RANGED_VALUE_VALUE] >= 100 ? 3 : ([COMPLICATION.RANGED_VALUE_VALUE] >= 10 ? 2 : 1))]]></Expression>
+                  </Expressions>
+                  <Compare expression="c19_0">
+                    <PartText x="160" y="9" width="76" height="36">
+                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s%%<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="160" y="9" width="76" height="36">
+                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
               </Group>
             </ListOption>
           </ListConfiguration>
@@ -1495,10 +1523,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c18_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c18_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c20_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c20_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c18_0">
+                <Compare expression="c20_0">
                   <Group name="b_t" x="0" y="0" width="248" height="54">
                     <PartText x="20" y="9" width="112" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1512,7 +1540,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c18_1">
+                <Compare expression="c20_1">
                   <Group name="b_i" x="0" y="0" width="248" height="54">
                     <PartText x="20" y="9" width="112" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1542,10 +1570,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c19_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                    <Expression name="c19_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c21_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c21_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c19_0">
+                  <Compare expression="c21_0">
                     <Group name="b_t" x="0" y="0" width="248" height="54">
                       <PartText x="20" y="9" width="112" height="36">
                         <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1559,7 +1587,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c19_1">
+                  <Compare expression="c21_1">
                     <Group name="b_i" x="0" y="0" width="248" height="54">
                       <PartText x="20" y="9" width="112" height="36">
                         <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1601,10 +1629,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c20_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                    <Expression name="c20_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c22_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c22_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c20_0">
+                  <Compare expression="c22_0">
                     <Group name="c_t" x="0" y="0" width="100" height="100">
                       <PartText x="6" y="18" width="88" height="36">
                         <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1618,7 +1646,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c20_1">
+                  <Compare expression="c22_1">
                     <Group name="c_ic" x="0" y="0" width="100" height="100">
                       <PartImage x="37" y="16" width="26" height="26" tintColor="#B4B4B8">
                         <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -1743,7 +1771,7 @@
       </Complication>
     </ComplicationSlot>
     <ComplicationSlot slotId="4" name="right" displayName="slot_right" x="305" y="230" width="100" height="100" supportedTypes="GOAL_PROGRESS RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY">
-      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="GOAL_PROGRESS"/>
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
       <BoundingOval x="0" y="0" width="100" height="100" outlinePadding="2"/>
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <Complication type="GOAL_PROGRESS">
@@ -1820,10 +1848,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c21_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                    <Expression name="c21_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c23_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c23_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c21_0">
+                  <Compare expression="c23_0">
                     <Group name="c_t" x="0" y="0" width="100" height="100">
                       <PartText x="6" y="18" width="88" height="36">
                         <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1837,7 +1865,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c21_1">
+                  <Compare expression="c23_1">
                     <Group name="c_ic" x="0" y="0" width="100" height="100">
                       <PartImage x="37" y="16" width="26" height="26" tintColor="#B4B4B8">
                         <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -1909,10 +1937,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c22_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c22_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c24_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c24_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c22_0">
+                <Compare expression="c24_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1926,7 +1954,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c22_1">
+                <Compare expression="c24_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1956,10 +1984,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c23_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c23_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c25_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c25_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c23_0">
+                <Compare expression="c25_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -1973,7 +2001,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c23_1">
+                <Compare expression="c25_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2003,10 +2031,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c24_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c24_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c26_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c26_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c24_0">
+                <Compare expression="c26_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2020,7 +2048,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c24_1">
+                <Compare expression="c26_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2055,10 +2083,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c25_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c25_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c27_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c27_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c25_0">
+                <Compare expression="c27_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2072,7 +2100,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c25_1">
+                <Compare expression="c27_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2102,10 +2130,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c26_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c26_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c28_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c28_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c26_0">
+                <Compare expression="c28_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2119,7 +2147,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c26_1">
+                <Compare expression="c28_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2149,10 +2177,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c27_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c27_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c29_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c29_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c27_0">
+                <Compare expression="c29_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2166,7 +2194,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c27_1">
+                <Compare expression="c29_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">

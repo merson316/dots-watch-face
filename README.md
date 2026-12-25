@@ -40,7 +40,7 @@ It is a throwaway key with its password in the build file. Make a new, private k
 - [ ] Panel appears as a setting for Ring only.
 - [ ] Ring also lists the Left slot. It only shows when Panel is Complication.
 - [ ] Modules offers four slots: Left, Middle, Right, Bottom.
-- [ ] The seconds ring, battery gauge and step ring draw as separate round dots.
+- [ ] The seconds ring and battery gauge draw as separate round dots.
 - [ ] The time, date and panel stay in place, thinner and dimmer, in always-on.
 - [ ] The rows are easy enough to tap on the wrist.
 

@@ -39,7 +39,7 @@ class R:
     def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5)):
         s.t=etree.parse(xml).getroot();s.cfg=cfg;s.comp=comp;s.amb=ambient;s.cur=None;s.now=now
         moond={0:0,7:2,14:4,21:6}.get(moon,1 if moon<7 else 3 if moon<14 else 5 if moon<21 else 7)
-        s.e=dict(DAY=now.day,DAY_OF_WEEK=now.isoweekday()%7+1,DAYS_IN_MONTH=calendar.monthrange(now.year,now.month)[1],WEEK_IN_YEAR=(now.timetuple().tm_yday-1)//7+1,HOUR_0_23=now.hour,MINUTE=now.minute,SECOND=now.second,DAY_OF_WEEK_S=now.strftime('%a'),MONTH_S=now.strftime('%b'),IS_24_HOUR_MODE=h24,MOON_PHASE_POSITION=moon,MOON_PHASE_TYPE=moond)
+        s.e=dict(BATTERY_PERCENT=84,DAY=now.day,DAY_OF_WEEK=now.isoweekday()%7+1,DAYS_IN_MONTH=calendar.monthrange(now.year,now.month)[1],WEEK_IN_YEAR=(now.timetuple().tm_yday-1)//7+1,HOUR_0_23=now.hour,MINUTE=now.minute,SECOND=now.second,DAY_OF_WEEK_S=now.strftime('%a'),MONTH_S=now.strftime('%b'),IS_24_HOUR_MODE=h24,MOON_PHASE_POSITION=moon,MOON_PHASE_TYPE=moond)
         s.e.update({'WEATHER.IS_AVAILABLE':wx,'WEATHER.TEMPERATURE':temps[0],'WEATHER.CONDITION':2,'WEATHER.CHANCE_OF_PRECIPITATION':30})
         for i in range(1,6): s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=wx;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i]
         s.col={o.get('id'):o.get('colors').split() for o in s.t.iter('ColorOption')}

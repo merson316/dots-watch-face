@@ -89,7 +89,8 @@ def cap(body,x=51,w=150,col=WH): return text(x,302,w,34,24,M_,col,'CENTER',body,
 F1='(([DAY_OF_WEEK] + 5) % 7 - ([DAY] - 1) + 35) % 7'
 month=both('month',lambda a,b,k:field(81,222,7,6,15,11*k,(f'({F1})',f'({F1}) + [DAY] - 2'),(f'({F1}) + [DAY]',f'({F1}) + [DAYS_IN_MONTH] - 1'),f'({F1}) + [DAY] - 1',a,b,A0,13*k))+cap(tmpl('week %s','[WEEK_IN_YEAR]'))
 day=both('day',lambda a,b,k:field(73,226,6,4,21,14*k,('0','[HOUR_0_23] - 1'),('[HOUR_0_23] + 1','23'),'[HOUR_0_23]',a,b,A0,16*k))+cap(tmpl('day %s%%','round(([HOUR_0_23] * 60 + [MINUTE]) / 14.4)'))
-def moonp(f,pre,al): return f'<PartText x="76" y="206" width="100" height="100" alpha="{al}">{pre}<Text align="CENTER" maxLines="1"><BitmapFont family="{f}" size="100">{tmpl("%s","[MOON_PHASE_POSITION]")}</BitmapFont></Text></PartText>'
+# The position is a decimal from 0 to 28, such as 15.917. The font has one image per whole number.
+def moonp(f,pre,al): return f'<PartText x="76" y="206" width="100" height="100" alpha="{al}">{pre}<Text align="CENTER" maxLines="1"><BitmapFont family="{f}" size="100">{tmpl("%s","round([MOON_PHASE_POSITION])")}</BitmapFont></Text></PartText>'
 def pick(src,names):
     e=f'"{names[-1]}"'
     for i in range(len(names)-2,-1,-1): e=f'{src} == {i} ? "{names[i]}" : ({e})'
@@ -162,16 +163,22 @@ def bottom(t_): # 248 x 54 at 104,350
         row=lambda c:cond([(f'{TI} != null',grp('b_t',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+text(142,9,92,36,22,M_,GY,'START',S(TI),True,True))),(f'{IC} != null',grp('b_i',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+img(142,15,24,GY)))],text(20,9,208,36,26,B_,c,'CENTER',S(v),True))
         return layouts(w=248,h=54,r_=row(WH),m=grp('b_m',0,0,248,54,pill+row(WH)))
     n=f'(clamp(round({FR[t_]} * 10), 1, 10) - 1)'
-    pct=f'{TX} != null ? {TX} : round({FR[t_]} * 100)'
-    # battery sends plain "84": add the percent sign when it is exactly the battery level
+    # The battery sends plain "84". Add the sign to a bare whole number on a 0-100 scale that is close to the
+    # battery level: the two can update at different moments.
+    B='[BATTERY_PERCENT]';bare=f'{RA} == 0 && {RB} == 100 && {RV} - {B} <= 2 && {B} - {RV} <= 2 && {TX} != null && textLength({TX}) == ({RV} >= 100 ? 3 : ({RV} >= 10 ? 2 : 1))'
+    def val(*a):
+        plain=text(*a,S(v),True)
+        return cond([(bare,text(*a,tmpl('%s%%',TX),True))],plain) if t_=='RANGED_VALUE' else plain
     def g(x,y,p,d,c,u): return draw(dline(x,y,x+9*p+.1,y,p,d,u)+dline(x,y,x+.1,y,p,d,c,tr('endX',f'{x+.1:g} + {n} * {p}')),0,0,248,54)
-    return layouts(w=248,h=54,r_=grp('g_r',0,0,248,54,g(56,10,15,10,A0,A1)+text(44,19,160,35,25,B_,WH,'CENTER',S(v),True)),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+text(160,9,76,36,27,B_,WH,'START',S(v),True)))
+    return layouts(w=248,h=54,r_=grp('g_r',0,0,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER')),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START')))
 box=lambda w,h,m=2:f'<BoundingRoundBox x="{m}" y="{m}" width="{w-2*m}" height="{h-2*m}" cornerRadius="10" outlinePadding="2"/>'
 ov=lambda w,h:f'<BoundingOval x="0" y="0" width="{w}" height="{h}" outlinePadding="2"/>'
-slots=slot(1,'left',54,214,144,124,box(144,124),TXT+IMG,('HEART_RATE','SHORT_TEXT'),s1)\
+# Drawing is clipped to the bounds, so they must hold the whole shape (slot 1's disc reaches y 124).
+# The system step provider only offers SHORT_TEXT.
+slots=slot(1,'left',54,214,144,124,box(144,124,0),TXT+IMG,('HEART_RATE','SHORT_TEXT'),s1)\
  +slot(2,'bottom',104,350,248,54,'<BoundingRoundBox x="0" y="0" width="248" height="54" cornerRadius="27" outlinePadding="2"/>',['RANGED_VALUE','GOAL_PROGRESS','SHORT_TEXT'],('WATCH_BATTERY','RANGED_VALUE'),bottom)\
  +slot(3,'middle',197,230,100,100,ov(100,100),TXT+IMG,('SUNRISE_SUNSET','SHORT_TEXT'),circ)\
- +slot(4,'right',305,230,100,100,ov(100,100),['GOAL_PROGRESS','RANGED_VALUE','SHORT_TEXT']+IMG,('STEP_COUNT','GOAL_PROGRESS'),circ)\
+ +slot(4,'right',305,230,100,100,ov(100,100),['GOAL_PROGRESS','RANGED_VALUE','SHORT_TEXT']+IMG,('STEP_COUNT','SHORT_TEXT'),circ)\
  +slot(5,'lower_row',208,308,196,36,box(196,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,A0),w=196,h=36))\
  +slot(6,'upper_row',208,275,196,36,box(196,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,WH),w=196,h=36))
 # ---------- settings
