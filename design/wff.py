@@ -180,10 +180,11 @@ strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_pane
  'slot_left':'Left','slot_bottom':'Bottom','slot_middle':'Middle','slot_right':'Right','slot_lower_row':'Lower row','slot_upper_row':'Upper row'}
 conf='<ColorConfiguration id="accent" displayName="set_colour" defaultValue="red">'
 for i,n,c in TH: strings['colour_'+i]=n;conf+=f'<ColorOption id="{i}" displayName="colour_{i}" colors="{c}"/>'
-conf+='</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel" complicationSlotIds="2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/></ListConfiguration>'
+# Only one setting may list complicationSlotIds: Wear OS 7 rejects the whole face if Layout and Panel both do.
+conf+='</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/></ListConfiguration>'
 conf+='<ListConfiguration id="panel" displayName="set_panel" defaultValue="month">'
 for q in PN:
-    k=q.lower();strings['panel_'+k]=q;conf+=f'<ListOption id="{k}" displayName="panel_{k}" icon="icon_panel_{k}"{" complicationSlotIds="+chr(34)+"1"+chr(34) if k=="complication" else ""}/>'
+    k=q.lower();strings['panel_'+k]=q;conf+=f'<ListOption id="{k}" displayName="panel_{k}" icon="icon_panel_{k}"/>'
 conf+='</ListConfiguration><Flavors defaultValue="everyday">'
 for f,l in(('everyday','ring'),('widgets','modules')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="month"/></Flavor>'
 conf+='</Flavors>'

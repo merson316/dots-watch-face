@@ -36,9 +36,9 @@ It is a throwaway key with its password in the build file. Make a new, private k
 
 - [ ] The face installs and shows the time in dots.
 - [ ] Changing Layout switches between Ring and Modules.
-- [ ] Ring offers three slots: Upper row, Lower row, Bottom.
+- [ ] Ring offers Upper row, Lower row and Bottom.
 - [ ] Panel appears as a setting for Ring only.
-- [ ] Setting Panel to Complication adds the Left slot.
+- [ ] Ring also lists the Left slot. It only shows when Panel is Complication.
 - [ ] Modules offers four slots: Left, Middle, Right, Bottom.
 - [ ] The seconds ring, battery gauge and step ring draw as separate round dots.
 - [ ] The time, date and panel stay in place, thinner and dimmer, in always-on.

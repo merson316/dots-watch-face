@@ -35,7 +35,7 @@ android {
             isMinifyEnabled = true
             // Resources are only referenced from the watch face XML, so they must not be shrunk.
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("dotsTest")
+            // Left unsigned on purpose: sign with a private key kept outside the repo.
         }
     }
 }

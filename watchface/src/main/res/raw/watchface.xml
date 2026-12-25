@@ -11,7 +11,7 @@
       <ColorOption id="white" displayName="colour_white" colors="#F4F4F4 #4A4A4A #F4F4F4 #000000"/>
     </ColorConfiguration>
     <ListConfiguration id="layout" displayName="set_layout" defaultValue="ring">
-      <ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel" complicationSlotIds="2 5 6"/>
+      <ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel" complicationSlotIds="1 2 5 6"/>
       <ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/>
     </ListConfiguration>
     <ListConfiguration id="panel" displayName="set_panel" defaultValue="month">
@@ -19,7 +19,7 @@
       <ListOption id="day" displayName="panel_day" icon="icon_panel_day"/>
       <ListOption id="moon" displayName="panel_moon" icon="icon_panel_moon"/>
       <ListOption id="hours" displayName="panel_hours" icon="icon_panel_hours"/>
-      <ListOption id="complication" displayName="panel_complication" icon="icon_panel_complication" complicationSlotIds="1"/>
+      <ListOption id="complication" displayName="panel_complication" icon="icon_panel_complication"/>
     </ListConfiguration>
     <Flavors defaultValue="everyday">
       <Flavor id="everyday" displayName="preset_everyday" icon="icon_ring">
