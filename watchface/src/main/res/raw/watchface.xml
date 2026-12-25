@@ -220,17 +220,17 @@
               <Expression name="c90_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
             <Compare expression="c90_0">
-              <DigitalClock x="40" y="98" width="376" height="92" alpha="255">
+              <DigitalClock x="56" y="98" width="344" height="92" alpha="255">
                 <Variant mode="AMBIENT" target="alpha" value="0"/>
-                <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="hh:mm" hourFormat="24" align="CENTER">
                   <BitmapFont family="time" size="92"/>
                 </TimeText>
               </DigitalClock>
             </Compare>
             <Default>
-              <DigitalClock x="40" y="98" width="376" height="92" alpha="255">
+              <DigitalClock x="56" y="98" width="344" height="92" alpha="255">
                 <Variant mode="AMBIENT" target="alpha" value="0"/>
-                <TimeText x="0" y="0" width="376" height="92" format="h:mm" hourFormat="12" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="h:mm" hourFormat="12" align="CENTER">
                   <BitmapFont family="time" size="92"/>
                 </TimeText>
               </DigitalClock>
@@ -241,17 +241,17 @@
               <Expression name="c91_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
             <Compare expression="c91_0">
-              <DigitalClock x="40" y="98" width="376" height="92" alpha="0">
+              <DigitalClock x="56" y="98" width="344" height="92" alpha="0">
                 <Variant mode="AMBIENT" target="alpha" value="255"/>
-                <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="hh:mm" hourFormat="24" align="CENTER">
                   <BitmapFont family="time_dim" size="92"/>
                 </TimeText>
               </DigitalClock>
             </Compare>
             <Default>
-              <DigitalClock x="40" y="98" width="376" height="92" alpha="0">
+              <DigitalClock x="56" y="98" width="344" height="92" alpha="0">
                 <Variant mode="AMBIENT" target="alpha" value="255"/>
-                <TimeText x="0" y="0" width="376" height="92" format="h:mm" hourFormat="12" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="h:mm" hourFormat="12" align="CENTER">
                   <BitmapFont family="time_dim" size="92"/>
                 </TimeText>
               </DigitalClock>
@@ -2567,17 +2567,17 @@
               <Expression name="c95_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
             <Compare expression="c95_0">
-              <DigitalClock x="40" y="109" width="376" height="92" alpha="255">
+              <DigitalClock x="56" y="109" width="344" height="92" alpha="255">
                 <Variant mode="AMBIENT" target="alpha" value="0"/>
-                <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="hh:mm" hourFormat="24" align="CENTER">
                   <BitmapFont family="time" size="92"/>
                 </TimeText>
               </DigitalClock>
             </Compare>
             <Default>
-              <DigitalClock x="40" y="109" width="376" height="92" alpha="255">
+              <DigitalClock x="56" y="109" width="344" height="92" alpha="255">
                 <Variant mode="AMBIENT" target="alpha" value="0"/>
-                <TimeText x="0" y="0" width="376" height="92" format="h:mm" hourFormat="12" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="h:mm" hourFormat="12" align="CENTER">
                   <BitmapFont family="time" size="92"/>
                 </TimeText>
               </DigitalClock>
@@ -2588,17 +2588,17 @@
               <Expression name="c96_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
             <Compare expression="c96_0">
-              <DigitalClock x="40" y="109" width="376" height="92" alpha="0">
+              <DigitalClock x="56" y="109" width="344" height="92" alpha="0">
                 <Variant mode="AMBIENT" target="alpha" value="255"/>
-                <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="hh:mm" hourFormat="24" align="CENTER">
                   <BitmapFont family="time_dim" size="92"/>
                 </TimeText>
               </DigitalClock>
             </Compare>
             <Default>
-              <DigitalClock x="40" y="109" width="376" height="92" alpha="0">
+              <DigitalClock x="56" y="109" width="344" height="92" alpha="0">
                 <Variant mode="AMBIENT" target="alpha" value="255"/>
-                <TimeText x="0" y="0" width="376" height="92" format="h:mm" hourFormat="12" align="CENTER">
+                <TimeText x="0" y="0" width="344" height="92" format="h:mm" hourFormat="12" align="CENTER">
                   <BitmapFont family="time_dim" size="92"/>
                 </TimeText>
               </DigitalClock>

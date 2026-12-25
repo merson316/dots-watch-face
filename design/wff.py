@@ -64,8 +64,10 @@ def darc(cx,cy,r,n,end,d,col,tx=''):
     return f'<Arc centerX="{cx}" centerY="{cy}" width="{2*r}" height="{2*r}" startAngle="0" endAngle="{end:g}"><Stroke color="{col}" thickness="{d}" cap="ROUND" dashIntervals="0.1 {p-0.1:.4f}"/>{tx}</Arc>'
 def oval(cx,cy,r,col): return f'<Ellipse x="{cx-r}" y="{cy-r}" width="{2*r}" height="{2*r}"><Fill color="{col}"/></Ellipse>'
 def clock(y):
+    # Four digits and the colon are 338 wide. A Pixel Watch once drew the edge of a stale sixth character after the time (cause unknown,
+    # not seen on the emulator). The box is only 3 wider on each side, so that a sixth one falls outside it.
     def one(f,extra,alpha):
-        def c(fmt,hf): return f'<DigitalClock x="40" y="{y}" width="376" height="92" alpha="{alpha}">{extra}<TimeText x="0" y="0" width="376" height="92" format="{fmt}" hourFormat="{hf}" align="CENTER"><BitmapFont family="{f}" size="92"/></TimeText></DigitalClock>'
+        def c(fmt,hf): return f'<DigitalClock x="56" y="{y}" width="344" height="92" alpha="{alpha}">{extra}<TimeText x="0" y="0" width="344" height="92" format="{fmt}" hourFormat="{hf}" align="CENTER"><BitmapFont family="{f}" size="92"/></TimeText></DigitalClock>'
         return cond([('[IS_24_HOUR_MODE]',c('hh:mm','24'))],c('h:mm','12'))
     return one('time',HIDE,255)+one('time_dim',SHOW,0)
 DATE=tmpl('%s %s %s','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]')
