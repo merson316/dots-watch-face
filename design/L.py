@@ -17,6 +17,7 @@ def L(k,acc='Red',aod=False,p='Month'):
         if aod: return [path(grid(T,72,105,13),AT,7)]+q,[date(51)]
         s=[path(R6[39:],O,8),path(R6[:38],W,8),path([R6[38]],A,15),path(grid(T,72,105,13),W,11),path(BT[8:],AD,10),path(BT[:8],A,10)]+q
         x=[date(51),(51,310,150,cap,24,G if p=='Complication' else W,500,C),(128,392,200,'84%',25,W,700,C)]
+        if p=='Forecast': x[1:2]=[(76+i*25-13,310,26,q,24,A if i==0 else G,500,C) for i,q in enumerate('FSSMT')]
         for i,(v,l) in enumerate([('7°','cloudy'),('30%','rain'),('6,482','steps'),('68','bpm')]): x+=[(208,210+i*35,94,v,27,A if l=='bpm' else W,700,R),(312,214+i*35,90,l,22,G,500,'left')]
         return s,x
     if k=='Modules':

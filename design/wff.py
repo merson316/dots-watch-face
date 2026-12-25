@@ -131,10 +131,14 @@ def fcols(a,b,k):
         x=76+i*25;row_=lambda t:f'round(({t} - {FLO}) * 7 / ({FHI} - {FLO} + 0.001))'
         bar=lambda c:draw(dline(x,298,x,297.8,11,9*k,c,tr('startY',f'298 - 11 * {row_(DLO[i])}')+tr('endY',f'297.8 - 11 * {row_(DHI[i])}')))
         body=bar(CLOUD)
-        for c,ids in SKY: body=cond([(' || '.join(f'{DCO[i]} == {n}' for n in ids),bar(c))],body)
-        o+=cond([(DAYOK(i),track(x,k)+(body if k==1 else bar(a)))])
+        dim=lambda c:c if k==1 else '#'+''.join(f'{int(int(c[j:j+2],16)*.6):02X}' for j in(1,3,5))
+        body=bar(dim(CLOUD))
+        for c,ids in SKY: c=dim(c);body=cond([(' || '.join(f'{DCO[i]} == {n}' for n in ids),bar(c))],body)
+        o+=cond([(DAYOK(i),track(x,k)+body)])
     return o
-forecast=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]',full('fc_ok',both('fc',fcols)+span(DLO[0],DHI[0])))],NODATA('fc_none',lambda a,b,k:''.join(track(76+i*25,k) for i in range(5))))
+# A letter for each day: today in the accent colour
+DAYL=''.join(cond([(DAYOK(i),cap(tmpl('%s',pick(f'(([DAY_OF_WEEK] + {i-1}) % 7)' if i else '([DAY_OF_WEEK] - 1)',list('SMTWTFS'))),x=76+i*25-13,w=26,col=A0 if i==0 else GY).replace('<Lower>','').replace('</Lower>',''))]) for i in range(5))
+forecast=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]',full('fc_ok',both('fc',fcols)+DAYL))],NODATA('fc_none',lambda a,b,k:''.join(track(76+i*25,k) for i in range(5))))
 # The watch gives one chance for all precipitation. The word comes from the conditions: whichever of rain and snow comes first,
 # now or in the next five hours. Sleet counts as snow.
 SNOWS,RAINS=(5,7,10,11),(4,6,9,12)
@@ -167,7 +171,13 @@ def brow(y,val,lab,ok,none): # built-in row
     def r_(v,l,c): return full('row',text(208,y-2,94,36,27,B_,c,'END',v,True)+text(312,y-2,92,36,22,M_,GY,'START',l,True))
     return cond([(ok,r_(tmpl('%s',val),tmpl('%s',lab),WH))],r_('--',none,GY))
 WX=pick('[WEATHER.CONDITION]',['weather','clear','cloudy','fog','rain','snow','rain','snow','sunny','storm','sleet','snow','rain','mist','cloudy','windy'])
-def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',WX,'[WEATHER.IS_AVAILABLE]','weather').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
+# When it is dry now, the word tells when rain or snow starts, up to five hours ahead.
+SOON=WX
+for i in range(5,0,-1):
+    v=f'[WEATHER.HOURS.{i}.CONDITION]';ok=f'[WEATHER.HOURS.{i}.IS_AVAILABLE]'
+    SOON=f'({ok} && {among(v,SNOWS)}) ? "snow {i}h" : (({ok} && {among(v,RAINS)}) ? "rain {i}h" : ({SOON}))'
+SOON=f'{among("[WEATHER.CONDITION]",SNOWS+RAINS)} ? ({WX}) : ({SOON})'
+def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',SOON,'[WEATHER.IS_AVAILABLE]','weather').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
 def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',WET,'[WEATHER.IS_AVAILABLE]','rain').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
 RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 3 px from the edge of the screen
 # A Pixel Watch shows unread notifications as a small bar below the ring at 6 o'clock. The ring opens there (seconds 29 to 31)
@@ -187,11 +197,13 @@ GV,GT='[COMPLICATION.GOAL_PROGRESS_VALUE]','[COMPLICATION.GOAL_PROGRESS_TARGET_V
 FR={'RANGED_VALUE':f'(clamp({RV}, {RA}, {RB}) - {RA}) / ({RB} - {RA})','GOAL_PROGRESS':f'clamp({GV}, 0, {GT}) / {GT}'}
 def img(x,y,s,tint,res=IC): return f'<PartImage x="{x}" y="{y}" width="{s}" height="{s}"{f" tintColor={chr(34)}{tint}{chr(34)}" if tint else ""}><Image resource="{res}"/></PartImage>'
 S=lambda e:tmpl('%s',e)
-def crow(t_,w,split,col): # value + label row, h 36
+def crow(t_,w,split,col,word): # value + label row, h 36
     v=VAL[t_]
-    return cond([(f'{TI} != null',grp('vt',0,0,w,36,text(0,0,split-10,36,27,B_,col,'END',S(v),True)+text(split,0,w-split,36,22,M_,GY,'START',S(TI),True,True))),
-                 (f'{IC} != null',grp('vi',0,0,w,36,text(0,0,split-10,36,27,B_,col,'END',S(v),True)+img(split,7,22,GY)))],
-                text(6,0,w-6,36,27,B_,col,'START',S(v),True))
+    row_=lambda n,lab:grp(n,0,0,w,36,text(0,0,split-10,36,27,B_,col,'END',S(v),True)+lab)
+    words=lambda n,b:row_(n,text(split,0,w-split,36,22,M_,GY,'START',b,True,True))
+    # A Pixel Watch sends steps and heart rate with an icon and no title. The face can't see which app fills a slot, so "Row labels" decides.
+    icon_=grp('labels',0,0,w,36,lst('labels',[('words',words('vw',word)),('icons',row_('vi',img(split,7,22,GY)))]))
+    return cond([(f'{TI} != null',words('vt',S(TI)))],cond([(f'{IC} != null',icon_)],text(6,0,w-6,36,27,B_,col,'START',S(v),True)))
 def slot(i,name,x,y,w,h,bound,types,dflt,bodies):
     dp=f'<DefaultProviderPolicy defaultSystemProvider="{dflt[0]}" defaultSystemProviderType="{dflt[1]}"/>'
     return f'<ComplicationSlot slotId="{i}" name="{name}" displayName="slot_{name}" x="{x}" y="{y}" width="{w}" height="{h}" supportedTypes="{" ".join(types)} EMPTY">{dp}{bound}{HIDE}'+''.join(f'<Complication type="{t_}">{bodies(t_)}</Complication>' for t_ in types)+'</ComplicationSlot>'
@@ -232,7 +244,11 @@ def bottom(t_): # 248 x 66 at 104,350. Modules draws in the top 54; Ring draws t
         if t_!='RANGED_VALUE': return plain
         # Nested, not a flat list: when an earlier case stops being true, Wear OS shows the default, not a later case that is still true.
         lo=lambda fmt:cond([(LOW,text(x,y,w,h,z,f_,A0,al,tmpl(fmt+word,TX),True))],text(x,y,w,h,z,f_,c,al,tmpl(fmt,TX),True))
-        return cond([(batt,cond([(bare,lo('%s%%'))],lo('%s')))],plain)
+        norm=cond([(bare,lo('%s%%'))],lo('%s'))
+        if word:
+            ch=lambda f:text(x-20,y,w+40,h,z,f_,c,al,tmpl(f+' chg',TX),True)
+            norm=cond([('[BATTERY_CHARGING_STATUS]',cond([(bare,ch('%s%%'))],ch('%s')))],norm)
+        return cond([(batt,norm)],plain)
     def g(x,y,p,d,c,u): return draw(dline(x,y,x+9*p+.1,y,p,d,u)+dline(x,y,x+.1,y,p,d,c,tr('endX',f'{x+.1:g} + {n} * {p}')),0,0,248,54)
     return layouts(w=248,h=72,r_=grp('g_r',0,18,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER',' low')),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START','')))
 box=lambda w,h,m=2:f'<BoundingRoundBox x="{m}" y="{m}" width="{w-2*m}" height="{h-2*m}" cornerRadius="10" outlinePadding="2"/>'
@@ -243,21 +259,21 @@ slots=slot(1,'left',54,214,144,124,box(144,124,0),TXT+IMG,('HEART_RATE','SHORT_T
  +slot(2,'bottom',104,350,248,72,'<BoundingRoundBox x="0" y="0" width="248" height="72" cornerRadius="27" outlinePadding="2"/>',['RANGED_VALUE','GOAL_PROGRESS','SHORT_TEXT'],('WATCH_BATTERY','RANGED_VALUE'),bottom)\
  +slot(3,'middle',197,230,100,100,ov(100,100),TXT+IMG,('SUNRISE_SUNSET','SHORT_TEXT'),circ)\
  +slot(4,'right',305,230,100,100,ov(100,100),['GOAL_PROGRESS','RANGED_VALUE','SHORT_TEXT']+IMG,('STEP_COUNT','SHORT_TEXT'),circ)\
- +slot(5,'lower_row',208,313,196,36,box(196,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,A0),w=196,h=36))\
- +slot(6,'upper_row',208,278,196,36,box(196,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,WH),w=196,h=36))
+ +slot(5,'lower_row',208,313,196,36,box(196,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,A0,'bpm'),w=196,h=36))\
+ +slot(6,'upper_row',208,278,196,36,box(196,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,WH,'steps'),w=196,h=36))
 # ---------- settings
 TH=[('red','Red','#FF3B30 #4A1A17 #D6281F #FFFFFF'),('amber','Amber','#FFB020 #4A3508 #FFB020 #000000'),('green','Green','#4BE38A #123F26 #4BE38A #000000'),('blue','Blue','#5AB0FF #16324D #5AB0FF #000000'),('white','White','#F4F4F4 #4A4A4A #F4F4F4 #000000')]
-strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_panel':'Panel','layout_ring':'Ring','layout_modules':'Modules','preset_everyday':'Everyday','preset_widgets':'Widgets',
+strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_panel':'Panel','set_labels':'Row labels','labels_words':'Words','labels_icons':'Icons','layout_ring':'Ring','layout_modules':'Modules','preset_everyday':'Everyday','preset_widgets':'Widgets',
  'slot_left':'Left','slot_bottom':'Bottom','slot_middle':'Middle','slot_right':'Right','slot_lower_row':'Lower row','slot_upper_row':'Upper row'}
 conf='<ColorConfiguration id="accent" displayName="set_colour" defaultValue="red">'
 for i,n,c in TH: strings['colour_'+i]=n;conf+=f'<ColorOption id="{i}" displayName="colour_{i}" colors="{c}"/>'
 # Only one setting may list complicationSlotIds: Wear OS 7 rejects the whole face if Layout and Panel both do.
-conf+='</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/></ListConfiguration>'
+conf+='</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel labels" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/></ListConfiguration>'
 conf+='<ListConfiguration id="panel" displayName="set_panel" defaultValue="forecast">'
 for q in PN:
     k=q.lower();strings['panel_'+k]=q;conf+=f'<ListOption id="{k}" displayName="panel_{k}" icon="icon_panel_{k}"/>'
-conf+='</ListConfiguration><Flavors defaultValue="everyday">'
-for f,l in(('everyday','ring'),('widgets','modules')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="forecast"/></Flavor>'
+conf+='</ListConfiguration><ListConfiguration id="labels" displayName="set_labels" defaultValue="words"><ListOption id="words" displayName="labels_words"/><ListOption id="icons" displayName="labels_icons"/></ListConfiguration><Flavors defaultValue="everyday">'
+for f,l in(('everyday','ring'),('widgets','modules')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="forecast"/><Configuration id="labels" optionId="words"/></Flavor>'
 conf+='</Flavors>'
 def icon(n,svg,s): cairosvg.svg2png(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').encode(),write_to=f'{RES}/drawable-nodpi/{n}.png',output_width=s,output_height=s)
 icon('icon_ring',mini('Ring',456,p='Forecast'),200);icon('icon_modules',mini('Modules',456),200);icon('preview',mini('Ring',456,p='Forecast'),456)

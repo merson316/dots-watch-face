@@ -73,13 +73,16 @@ Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`
 
 - Digital, dense with data, modern. Black background, never a light one.
 - The accent marks "now" only: live second, today, this hour, heart rate, battery gauge. Exception, at Sean's request: Forecast colours each day by its weather
-  (yellow sun, blue rain, grey cloud, white snow, purple storm). Today is the first column there.
+  (yellow sun, blue rain, grey cloud, white snow, purple storm), also in always-on, dimmed. Today is the first column, with its letter in the accent colour.
   Rain uses the same blue and white for later days.
 - The watch gives one chance for all precipitation. The word "rain" or "snow" comes from the conditions: whichever is first, now or in the next five hours.
+  When it is dry now, the weather row says when it starts, such as "rain 2h".
+- A Pixel Watch sends steps and heart rate with an icon and no title (the emulator sends titles). A face can't see which app fills a slot, so the setting
+  Row labels decides: Words writes "steps" and "bpm" next to any app that sends no title, Icons shows the app's icon.
 - The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.
 - No large weather icon.
 - Always-on: thinner dots, time, date and panel only. Limits are 15% of pixels lit and 10 MB of images.
-- One face with five layouts. Ring's panel is Month, Day, Moon, Hours, Forecast, Rain, Steps or Complication.
+- One face with five layouts. Ring's panel is Month, Day, Moon, Hours, Forecast (default), Rain, Steps or Complication.
 
 ## Slots
 

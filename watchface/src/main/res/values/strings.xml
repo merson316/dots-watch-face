@@ -4,6 +4,9 @@
     <string name="set_colour">Colour</string>
     <string name="set_layout">Layout</string>
     <string name="set_panel">Panel</string>
+    <string name="set_labels">Row labels</string>
+    <string name="labels_words">Words</string>
+    <string name="labels_icons">Icons</string>
     <string name="layout_ring">Ring</string>
     <string name="layout_modules">Modules</string>
     <string name="preset_everyday">Everyday</string>
