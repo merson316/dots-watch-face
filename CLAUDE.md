@@ -76,7 +76,7 @@ Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`
   (yellow sun, blue rain, grey cloud, white snow, purple storm), also in always-on, dimmed. Today is the first column, with its letter in the accent colour.
   Rain uses the same blue and white for later days.
 - The watch gives one chance for all precipitation. The word "rain" or "snow" comes from the conditions: whichever is first, now or in the next five hours.
-  When it is dry now, the weather row says when it starts, such as "rain 2h".
+  When it is dry now, the weather row says when it starts, such as "rain 2h", and the row below says "chance".
 - A Pixel Watch sends steps and heart rate with an icon and no title (the emulator sends titles). A face can't see which app fills a slot, so the setting
   Row labels decides: Words writes "steps" and "bpm" next to any app that sends no title, Icons shows the app's icon.
 - The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.

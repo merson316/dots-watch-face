@@ -177,8 +177,11 @@ for i in range(5,0,-1):
     v=f'[WEATHER.HOURS.{i}.CONDITION]';ok=f'[WEATHER.HOURS.{i}.IS_AVAILABLE]'
     SOON=f'({ok} && {among(v,SNOWS)}) ? "snow {i}h" : (({ok} && {among(v,RAINS)}) ? "rain {i}h" : ({SOON}))'
 SOON=f'{among("[WEATHER.CONDITION]",SNOWS+RAINS)} ? ({WX}) : ({SOON})'
+# The row above then names the rain or snow, so the chance row does not repeat it.
+LATER=f'!{among("[WEATHER.CONDITION]",SNOWS+RAINS)} && ('+' || '.join(f'([WEATHER.HOURS.{i}.IS_AVAILABLE] && {among(f"[WEATHER.HOURS.{i}.CONDITION]",SNOWS+RAINS)})' for i in range(1,6))+')'
+CHANCE=f'({LATER}) ? "chance" : ({WET})'
 def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',SOON,'[WEATHER.IS_AVAILABLE]','weather').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
-def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',WET,'[WEATHER.IS_AVAILABLE]','rain').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
+def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',CHANCE,'[WEATHER.IS_AVAILABLE]','rain').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
 RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 3 px from the edge of the screen
 # A Pixel Watch shows unread notifications as a small bar below the ring at 6 o'clock. The ring opens there (seconds 29 to 31)
 # to point at it. Do Not Disturb and airplane mode cover the dot at 12 o'clock: a face can't detect those, so the ring stays whole there.
