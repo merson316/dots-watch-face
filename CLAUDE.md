@@ -42,7 +42,15 @@ Weather rows, Hours, Moon and the Modules date line open the Pixel weather app b
 Month and Day use the `CALENDAR` shortcut. The emulator has neither app: the log showed the right targets. When testing taps, wake the
 screen first, and note that HOME or BACK on the face opens the launcher.
 
-The face is installed on a real Pixel Watch 5. Not confirmed there yet: these taps, the editor, weather data.
+System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulator (that shows them all at 6 o'clock, over the ring):
+- Status icons sit at 12 o'clock, one at a time: airplane mode wins over Do Not Disturb. A face can't detect either.
+- Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. Sean wants this gap, as a pointer.
+- Battery saver shows no icon, and a face can't detect it. It turns on at 15% on Sean's watch, so from 15% down, and not while charging, Ring shows
+  "9% low" in the accent colour. Modules only has room for the colour.
+- `design/draw_watch_icons.py` draws the face with these icons in place. Use it, not the emulator, to judge them.
+
+Live weather and the Hours caption (coldest to warmest) work on the watch. Not confirmed there yet: the taps, the editor.
+The watch's screenshots are 480 x 480. The face is designed in 456 units and scales up.
 
 Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`. Start the emulator with
 `emulator -avd dots_wear7 -no-window -no-audio -gpu swiftshader_indirect`, then `adb shell dumpsys battery unplug`, or the charging screen hides the face.
@@ -97,10 +105,12 @@ python3 draw_edge_cases.py     # edge_cases.png
 
 - `wff.py`: the generator. `L.py`: mock-up geometry for all five layouts, so start there for Matrix, Giant and Hourly.
 - `s.py`, `d.py`, `g.py`: dot fonts and helpers inherited from the mock-ups.
+- `draw_watch_icons.py`: preview with the Pixel Watch's own icons.
 - `sim.py`: approximate renderer. Google's renderer wins any disagreement.
 
 XML gotchas already hit:
 - Whitespace inside `Font`, `Upper` or `Lower` becomes visible text. The generator strips it.
+- In a `Condition` with several cases, the renderer showed the default when an earlier case stopped being true, even if a later case was true. Nest them instead.
 - `ListConfiguration` can't sit directly inside `Complication` or `ListOption`. Wrap it in a `Group`.
 
 ## After the test passes

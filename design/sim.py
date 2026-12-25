@@ -36,10 +36,10 @@ class P:
         assert s.nx()==')'
         return {'round':lambda a:int(math.floor(a+.5)),'floor':lambda a:int(math.floor(a)),'clamp':lambda v,l,h:max(l,min(h,v)),'textLength':lambda a:len(str(a))}[x](*a)
 class R:
-    def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5)):
+    def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5),unread=0,charging=False,battery=84):
         s.t=etree.parse(xml).getroot();s.cfg=cfg;s.comp=comp;s.amb=ambient;s.cur=None;s.now=now
         moond={0:0,7:2,14:4,21:6}.get(moon,1 if moon<7 else 3 if moon<14 else 5 if moon<21 else 7)
-        s.e=dict(UNREAD_NOTIFICATION_COUNT=0,BATTERY_IS_LOW=False,BATTERY_PERCENT=84,DAY=now.day,DAY_OF_WEEK=now.isoweekday()%7+1,DAYS_IN_MONTH=calendar.monthrange(now.year,now.month)[1],WEEK_IN_YEAR=(now.timetuple().tm_yday-1)//7+1,HOUR_0_23=now.hour,MINUTE=now.minute,SECOND=now.second,DAY_OF_WEEK_S=now.strftime('%a'),MONTH_S=now.strftime('%b'),IS_24_HOUR_MODE=h24,MOON_PHASE_POSITION=moon,MOON_PHASE_TYPE=moond)
+        s.e=dict(UNREAD_NOTIFICATION_COUNT=unread,BATTERY_CHARGING_STATUS=charging,BATTERY_PERCENT=battery,DAY=now.day,DAY_OF_WEEK=now.isoweekday()%7+1,DAYS_IN_MONTH=calendar.monthrange(now.year,now.month)[1],WEEK_IN_YEAR=(now.timetuple().tm_yday-1)//7+1,HOUR_0_23=now.hour,MINUTE=now.minute,SECOND=now.second,DAY_OF_WEEK_S=now.strftime('%a'),MONTH_S=now.strftime('%b'),IS_24_HOUR_MODE=h24,MOON_PHASE_POSITION=moon,MOON_PHASE_TYPE=moond)
         s.e.update({'WEATHER.IS_AVAILABLE':wx,'WEATHER.TEMPERATURE':temps[0],'WEATHER.CONDITION':2,'WEATHER.CHANCE_OF_PRECIPITATION':30})
         for i in range(1,6): s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=wx;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i]
         s.col={o.get('id'):o.get('colors').split() for o in s.t.iter('ColorOption')}
@@ -103,6 +103,9 @@ class R:
     def shape(s,n,al,tint):
         c=s.c;a=s.at(n);f=n.find('Fill');k=n.find('Stroke');F=lambda q:float(a[q]);c.new_path()
         if n.tag=='Ellipse': c.save();c.translate(F('x')+F('width')/2,F('y')+F('height')/2);c.scale(F('width')/2,F('height')/2);c.arc(0,0,1,0,2*math.pi);c.restore()
+        elif n.tag=='Rectangle':
+            if f.get('color')=='#00000000': return # tap areas
+            c.rectangle(F('x'),F('y'),F('width'),F('height'))
         elif n.tag=='RoundRectangle':
             x,y,w,h,r_=F('x'),F('y'),F('width'),F('height'),F('cornerRadiusX')
             for cx,cy,st in((x+w-r_,y+r_,-90),(x+w-r_,y+h-r_,0),(x+r_,y+h-r_,90),(x+r_,y+r_,180)): c.arc(cx,cy,r_,math.radians(st),math.radians(st+90))

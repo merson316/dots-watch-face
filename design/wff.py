@@ -120,13 +120,12 @@ def brow(y,val,lab,ok): # built-in row
 WX=pick('[WEATHER.CONDITION]',['weather','clear','cloudy','fog','rain','snow','rain','snow','sunny','storm','sleet','snow','rain','mist','cloudy','windy'])
 def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',WX,'[WEATHER.IS_AVAILABLE]').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
 def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]','"rain"','[WEATHER.IS_AVAILABLE]').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
-C228=2*math.pi*212
-# Wear OS draws its icons over the ring at 6 o'clock: a dot for notifications, and one status icon beside it. When the face
-# can tell that one is there, it hides the ring dots of seconds 29 to 31. It can't see airplane mode, Do Not Disturb
-# or battery saver that was turned on by hand.
-ICONS='[UNREAD_NOTIFICATION_COUNT] > 0 || [BATTERY_IS_LOW]'
+RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 3 px from the edge of the screen
+# A Pixel Watch shows unread notifications as a small bar below the ring at 6 o'clock. The ring opens there (seconds 29 to 31)
+# to point at it. Do Not Disturb and airplane mode cover the dot at 12 o'clock: a face can't detect those, so the ring stays whole there.
+ICONS='[UNREAD_NOTIFICATION_COUNT] > 0'
 gap=cond([(ICONS,draw('<Rectangle x="0" y="0" width="68" height="38"><Fill color="#000000"/></Rectangle>',194,418,68,38))])
-seconds=full('seconds',draw(darc(228,228,212,60,359.5,8,'#333333'))+draw(darc(228,228,212,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,16,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6'))+gap,pre=HIDE)
+seconds=full('seconds',draw(darc(228,228,RR,60,359.5,8,'#333333'))+draw(darc(228,228,RR,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,228-RR,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6'))+gap,pre=HIDE)
 ring=full('ring',seconds+date(56)+clock(105)+lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER)))])+full('ring_rows',brow_w(211)+brow_r(244)+tap('weather',208,209,196,66,WEATHER),pre=HIDE))
 # ---------- modules layout
 mdate=full('m_date',cond([('[WEATHER.IS_AVAILABLE]',text(78,46,300,34,25,M_,WH,'CENTER',tmpl('%s %s %s %s°','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]','[WEATHER.TEMPERATURE]')))],text(78,46,300,34,25,M_,WH,'CENTER',DATE)),pre=HIDE)+full('m_date_dim',text(78,46,300,34,25,M_,'#8A8A8A','CENTER',DATE),' alpha="0"',SHOW)
@@ -177,12 +176,16 @@ def bottom(t_): # 248 x 54 at 104,350
     n=f'(clamp(round({FR[t_]} * 10), 1, 10) - 1)'
     # The battery sends plain "84". Add the sign to a bare whole number on a 0-100 scale that is close to the
     # battery level: the two can update at different moments.
-    B='[BATTERY_PERCENT]';bare=f'{RA} == 0 && {RB} == 100 && {RV} - {B} <= 2 && {B} - {RV} <= 2 && {TX} != null && textLength({TX}) == ({RV} >= 100 ? 3 : ({RV} >= 10 ? 2 : 1))'
-    def val(*a):
-        plain=text(*a,S(v),True)
-        return cond([(bare,text(*a,tmpl('%s%%',TX),True))],plain) if t_=='RANGED_VALUE' else plain
+    B='[BATTERY_PERCENT]';batt=f'{RA} == 0 && {RB} == 100 && {RV} - {B} <= 2 && {B} - {RV} <= 2 && {TX} != null'
+    bare=f'{batt} && textLength({TX}) == ({RV} >= 100 ? 3 : ({RV} >= 10 ? 2 : 1))';LOW=f'{B} <= 15 && ![BATTERY_CHARGING_STATUS]' # when battery saver turns on by itself; a face can't detect the saver
+    def val(x,y,w,h,z,f_,c,al,word): # when the battery is low, the number takes the accent colour, and says so where there is room
+        plain=text(x,y,w,h,z,f_,c,al,S(v),True)
+        if t_!='RANGED_VALUE': return plain
+        # Nested, not a flat list: when an earlier case stops being true, Wear OS shows the default, not a later case that is still true.
+        lo=lambda fmt:cond([(LOW,text(x,y,w,h,z,f_,A0,al,tmpl(fmt+word,TX),True))],text(x,y,w,h,z,f_,c,al,tmpl(fmt,TX),True))
+        return cond([(batt,cond([(bare,lo('%s%%'))],lo('%s')))],plain)
     def g(x,y,p,d,c,u): return draw(dline(x,y,x+9*p+.1,y,p,d,u)+dline(x,y,x+.1,y,p,d,c,tr('endX',f'{x+.1:g} + {n} * {p}')),0,0,248,54)
-    return layouts(w=248,h=54,r_=grp('g_r',0,0,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER')),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START')))
+    return layouts(w=248,h=54,r_=grp('g_r',0,0,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER',' low')),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START','')))
 box=lambda w,h,m=2:f'<BoundingRoundBox x="{m}" y="{m}" width="{w-2*m}" height="{h-2*m}" cornerRadius="10" outlinePadding="2"/>'
 ov=lambda w,h:f'<BoundingOval x="0" y="0" width="{w}" height="{h}" outlinePadding="2"/>'
 # Drawing is clipped to the bounds, so they must hold the whole shape (slot 1's disc reaches y 124).
