@@ -253,14 +253,14 @@ conf='<ColorConfiguration id="accent" displayName="set_colour" defaultValue="red
 for i,n,c in TH: strings['colour_'+i]=n;conf+=f'<ColorOption id="{i}" displayName="colour_{i}" colors="{c}"/>'
 # Only one setting may list complicationSlotIds: Wear OS 7 rejects the whole face if Layout and Panel both do.
 conf+='</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/></ListConfiguration>'
-conf+='<ListConfiguration id="panel" displayName="set_panel" defaultValue="month">'
+conf+='<ListConfiguration id="panel" displayName="set_panel" defaultValue="forecast">'
 for q in PN:
     k=q.lower();strings['panel_'+k]=q;conf+=f'<ListOption id="{k}" displayName="panel_{k}" icon="icon_panel_{k}"/>'
 conf+='</ListConfiguration><Flavors defaultValue="everyday">'
-for f,l in(('everyday','ring'),('widgets','modules')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="month"/></Flavor>'
+for f,l in(('everyday','ring'),('widgets','modules')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="forecast"/></Flavor>'
 conf+='</Flavors>'
 def icon(n,svg,s): cairosvg.svg2png(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').encode(),write_to=f'{RES}/drawable-nodpi/{n}.png',output_width=s,output_height=s)
-icon('icon_ring',mini('Ring',456),200);icon('icon_modules',mini('Modules',456),200);icon('preview',mini('Ring',456),456)
+icon('icon_ring',mini('Ring',456,p='Forecast'),200);icon('icon_modules',mini('Modules',456),200);icon('preview',mini('Ring',456,p='Forecast'),456)
 for q in PN: icon('icon_panel_'+q.lower(),mini('Ring',456,p=q),200)
 xml='<?xml version="1.0" encoding="UTF-8"?>\n<WatchFace width="456" height="456" clipShape="CIRCLE">\n<Metadata key="CLOCK_TYPE" value="DIGITAL"/>\n<Metadata key="PREVIEW_TIME" value="11:24:38"/>\n<UserConfigurations>'+conf+'</UserConfigurations>\n<BitmapFonts>\n'+''.join(fonts)+'</BitmapFonts>\n<Scene backgroundColor="#ff000000">'+lst('layout',[('ring',ring),('modules',modules)])+slots+'</Scene>\n</WatchFace>\n'
 from lxml import etree
