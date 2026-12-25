@@ -463,6 +463,12 @@
                     <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#F4F4F4"><Lower><Template>week %s<Parameter expression="[WEEK_IN_YEAR]"/></Template></Lower></Font>
                   </Text>
                 </PartText>
+                <PartDraw name="tap_month" x="54" y="206" width="144" height="130">
+                  <Launch target="CALENDAR"/>
+                  <Rectangle x="0" y="0" width="144" height="130">
+                    <Fill color="#00000000"/>
+                  </Rectangle>
+                </PartDraw>
               </Group>
             </ListOption>
             <ListOption id="day">
@@ -621,6 +627,12 @@
                     <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#F4F4F4"><Lower><Template>day %s%%<Parameter expression="round(([HOUR_0_23] * 60 + [MINUTE]) / 14.4)"/></Template></Lower></Font>
                   </Text>
                 </PartText>
+                <PartDraw name="tap_day" x="54" y="206" width="144" height="130">
+                  <Launch target="CALENDAR"/>
+                  <Rectangle x="0" y="0" width="144" height="130">
+                    <Fill color="#00000000"/>
+                  </Rectangle>
+                </PartDraw>
               </Group>
             </ListOption>
             <ListOption id="moon">
@@ -643,6 +655,12 @@
                     <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#F4F4F4"><Lower><Template>%s<Parameter expression="[MOON_PHASE_TYPE] == 0 ? &quot;new moon&quot; : ([MOON_PHASE_TYPE] == 1 ? &quot;crescent&quot; : ([MOON_PHASE_TYPE] == 2 ? &quot;quarter&quot; : ([MOON_PHASE_TYPE] == 3 ? &quot;waxing&quot; : ([MOON_PHASE_TYPE] == 4 ? &quot;full moon&quot; : ([MOON_PHASE_TYPE] == 5 ? &quot;waning&quot; : ([MOON_PHASE_TYPE] == 6 ? &quot;quarter&quot; : (&quot;crescent&quot;)))))))"/></Template></Lower></Font>
                   </Text>
                 </PartText>
+                <PartDraw name="tap_moon" x="54" y="206" width="144" height="130">
+                  <Launch target="com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity"/>
+                  <Rectangle x="0" y="0" width="144" height="130">
+                    <Fill color="#00000000"/>
+                  </Rectangle>
+                </PartDraw>
               </Group>
             </ListOption>
             <ListOption id="hours">
@@ -816,6 +834,12 @@
                     </Group>
                   </Default>
                 </Condition>
+                <PartDraw name="tap_hours" x="54" y="206" width="144" height="130">
+                  <Launch target="com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity"/>
+                  <Rectangle x="0" y="0" width="144" height="130">
+                    <Fill color="#00000000"/>
+                  </Rectangle>
+                </PartDraw>
               </Group>
             </ListOption>
           </ListConfiguration>
@@ -887,6 +911,12 @@
                 </Group>
               </Default>
             </Condition>
+            <PartDraw name="tap_weather" x="208" y="209" width="196" height="66">
+              <Launch target="com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity"/>
+              <Rectangle x="0" y="0" width="196" height="66">
+                <Fill color="#00000000"/>
+              </Rectangle>
+            </PartDraw>
           </Group>
         </Group>
       </ListOption>
@@ -970,6 +1000,12 @@
               </DigitalClock>
             </Default>
           </Condition>
+          <PartDraw name="tap_m_date" x="78" y="40" width="300" height="54">
+            <Launch target="com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity"/>
+            <Rectangle x="0" y="0" width="300" height="54">
+              <Fill color="#00000000"/>
+            </Rectangle>
+          </PartDraw>
         </Group>
       </ListOption>
     </ListConfiguration>

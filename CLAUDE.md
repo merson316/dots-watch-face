@@ -37,7 +37,12 @@ Fixed after that test, and confirmed on the emulator:
 - The system step provider only offers SHORT_TEXT, so slot 4 starts with that type and has no ring. The ring still draws for apps that send GOAL_PROGRESS or RANGED_VALUE.
 - A slot clips its drawing to its bounds. The bounds of slot 1 now hold the whole disc.
 
-Not tested yet: a real watch, the watch face editor, weather data.
+Tap areas (`tap` in `wff.py`): the face draws the weather rows and panels itself, so each has its own `Launch`.
+Weather rows, Hours, Moon and the Modules date line open the Pixel weather app by its component name, because WFF has no weather shortcut.
+Month and Day use the `CALENDAR` shortcut. The emulator has neither app: the log showed the right targets. When testing taps, wake the
+screen first, and note that HOME or BACK on the face opens the launcher.
+
+The face is installed on a real Pixel Watch 5. Not confirmed there yet: these taps, the editor, weather data.
 
 Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`. Start the emulator with
 `emulator -avd dots_wear7 -no-window -no-audio -gpu swiftshader_indirect`, then `adb shell dumpsys battery unplug`, or the charging screen hides the face.

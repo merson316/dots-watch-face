@@ -106,6 +106,10 @@ def hcols(a,b,k,lit=True):
     return o
 OKH=' && '.join(['[WEATHER.IS_AVAILABLE]']+[f'[WEATHER.HOURS.{i}.IS_AVAILABLE]' for i in range(1,6)])
 hrs=cond([(OKH,full('hours_ok',both('hours',lambda a,b,k:hcols(a,b,k))+cap('next 6h')))],full('hours_none',both('hours_empty',lambda a,b,k:hcols(a,b,k,False))+cap('no data',col=GY)))
+# ---------- tap areas: the face draws these parts itself, so they need their own action. Slots bring theirs.
+WEATHER='com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity' # Pixel Watch; WFF has no weather shortcut
+def tap(name,x,y,w,h,target): return f'<PartDraw name="tap_{name}" x="{x}" y="{y}" width="{w}" height="{h}"><Launch target="{target}"/><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="#00000000"/></Rectangle></PartDraw>'
+def ptap(name,target): return tap(name,54,206,144,130,target)
 # ---------- ring layout
 def brow(y,val,lab,ok): # built-in row
     def r_(v,l,c): return full('row',text(208,y-2,94,36,27,B_,c,'END',v,True)+text(312,y-2,92,36,22,M_,GY,'START',l,True))
@@ -115,10 +119,10 @@ def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',WX,'[WEATHER.IS_AVAILABLE]'
 def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]','"rain"','[WEATHER.IS_AVAILABLE]').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
 C228=2*math.pi*212
 seconds=full('seconds',draw(darc(228,228,212,60,359.5,8,'#333333'))+draw(darc(228,228,212,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,16,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6')),pre=HIDE)
-ring=full('ring',seconds+date(56)+clock(105)+lst('panel',[('month',full('p_month',month)),('day',full('p_day',day)),('moon',full('p_moon',moon_)),('hours',full('p_hours',hrs))])+full('ring_rows',brow_w(211)+brow_r(244),pre=HIDE))
+ring=full('ring',seconds+date(56)+clock(105)+lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER)))])+full('ring_rows',brow_w(211)+brow_r(244)+tap('weather',208,209,196,66,WEATHER),pre=HIDE))
 # ---------- modules layout
 mdate=full('m_date',cond([('[WEATHER.IS_AVAILABLE]',text(78,46,300,34,25,M_,WH,'CENTER',tmpl('%s %s %s %s°','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]','[WEATHER.TEMPERATURE]')))],text(78,46,300,34,25,M_,WH,'CENTER',DATE)),pre=HIDE)+full('m_date_dim',text(78,46,300,34,25,M_,'#8A8A8A','CENTER',DATE),' alpha="0"',SHOW)
-modules=full('modules',draw('<RoundRectangle x="44" y="96" width="368" height="118" cornerRadiusX="59" cornerRadiusY="59"><Fill color="#1E1E20"/></RoundRectangle>',pre=HIDE)+mdate+clock(109))
+modules=full('modules',draw('<RoundRectangle x="44" y="96" width="368" height="118" cornerRadiusX="59" cornerRadiusY="59"><Fill color="#1E1E20"/></RoundRectangle>',pre=HIDE)+mdate+clock(109)+tap('m_date',78,40,300,54,WEATHER))
 # ---------- complications
 TX,TI,IC='[COMPLICATION.TEXT]','[COMPLICATION.TITLE]','[COMPLICATION.MONOCHROMATIC_IMAGE]'
 VAL={'SHORT_TEXT':TX,'RANGED_VALUE':f'{TX} != null ? {TX} : round([COMPLICATION.RANGED_VALUE_VALUE])','GOAL_PROGRESS':f'{TX} != null ? {TX} : round([COMPLICATION.GOAL_PROGRESS_VALUE])'}
