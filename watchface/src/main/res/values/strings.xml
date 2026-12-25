@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dots</string>
+    <string name="set_colour">Colour</string>
+    <string name="set_layout">Layout</string>
+    <string name="set_panel">Panel</string>
+    <string name="layout_ring">Ring</string>
+    <string name="layout_modules">Modules</string>
+    <string name="preset_everyday">Everyday</string>
+    <string name="preset_widgets">Widgets</string>
+    <string name="slot_left">Left</string>
+    <string name="slot_bottom">Bottom</string>
+    <string name="slot_middle">Middle</string>
+    <string name="slot_right">Right</string>
+    <string name="slot_lower_row">Lower row</string>
+    <string name="slot_upper_row">Upper row</string>
+    <string name="colour_red">Red</string>
+    <string name="colour_amber">Amber</string>
+    <string name="colour_green">Green</string>
+    <string name="colour_blue">Blue</string>
+    <string name="colour_white">White</string>
+    <string name="panel_month">Month</string>
+    <string name="panel_day">Day</string>
+    <string name="panel_moon">Moon</string>
+    <string name="panel_hours">Hours</string>
+    <string name="panel_complication">Complication</string>
+</resources>

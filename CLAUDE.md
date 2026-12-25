@@ -1,0 +1,97 @@
+# Dots watch face: handover
+
+A Watch Face Format (WFF) 5 digital face for the 45 mm Pixel Watch 5: Wear OS 7, API 37, 456 x 456 round.
+It is XML and images only, with no app code. Two of the five layouts are built (Ring, Modules).
+
+Style guide: https://claude.ai/artifact/AmKfvBqjzRN7tbEAQ9zQpP#page-guide (private to Sean; ask him for an export if you can't open it)
+
+## Do this first
+
+1. Run `./check.sh`. It clones google/watchface into `.wff-tools`, runs Google's format validator, builds the debug APK, then runs Google's memory check.
+2. Install it on a Wear OS 7 emulator or the watch, and make it the current face:
+
+   ```
+   adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
+   adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId com.dots.watchface
+   ```
+3. Work through "What to check on the watch" in README.md. Take a screenshot of each layout, awake and always-on.
+4. Report results before adding layouts. Fix what fails in this build first.
+
+Emulator: any Wear OS 7 (API 37) image, on a large round profile. In a VM it needs nested virtualisation (`/dev/kvm` present). If that is missing, use Android Studio on the Windows PC or go straight to the watch over Wi-Fi.
+
+## Status
+
+Done, in a sandbox without the Android SDK:
+- `watchface.xml` passes the version 5 XSD from google/watchface.
+- Every layout and panel drawn by `design/sim.py`, our own approximate renderer, including edge cases.
+- An APK was packaged with aapt2 and signed.
+
+Never run so far:
+- `./gradlew assembleDebug`. The build files are adapted from Google's Flavors sample.
+- `./check.sh`. Only its shell syntax was checked.
+- Google's validator jar, the memory tool, an emulator or a real watch.
+
+## Riskiest assumptions, check these early
+
+| Assumption | If it is wrong |
+|---|---|
+| `complicationSlotIds` hides a slot when its option is not selected | Slots also guard their drawing by layout, so they go blank instead. The editor would still list them. |
+| Slot 1 is listed under both `layout=modules` and `panel=complication`, and either one turns it on | Try listing it only under the layouts |
+| `childSettingIds="panel"` shows Panel for Ring only | Cosmetic. Panel has no effect in Modules. |
+| A `0.1 N` dash with round caps draws separate round dots (rings, gauges, calendar) | Swap to images, or an arc with `renderMode="MASK"` over a dot image |
+| A bitmap font `Word` such as "16" is matched before the single characters 1 and 6 (moon) | Use a Condition with one image per phase |
+| Battery sends its text with a % sign | Add the sign in the template for slot 2 |
+| `WEATHER.HOURS.1` is the next hour | Shift the index in the Hours panel |
+
+## Design rules
+
+- Digital, dense with data, modern. Black background, never a light one.
+- The accent marks "now" only: live second, today, this hour, heart rate, battery gauge.
+- The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.
+- No large weather icon.
+- Always-on: thinner dots, time, date and panel only. Limits are 15% of pixels lit and 10 MB of images.
+- One face with five layouts. Ring's panel is Month, Day, Moon, Hours or Complication.
+
+## Slots
+
+WFF allows eight per face in total, and each has one fixed position, so layouts share them. All eight are allocated.
+
+| Slot | x, y, w, h | Ring | Modules | Matrix | Giant | Hourly | Default |
+|---|---|---|---|---|---|---|---|
+| 1 left | 54, 214, 144, 124 | panel | yes | yes | | | HEART_RATE |
+| 2 bottom | 104, 350, 248, 54 | yes | yes | yes | | yes | WATCH_BATTERY |
+| 3 middle | 197, 230, 100, 100 | | yes | yes | | | SUNRISE_SUNSET |
+| 4 right | 305, 230, 100, 100 | | yes | yes | yes | | STEP_COUNT |
+| 5 lower_row | 208, 308, 196, 36 | yes | | | | yes | HEART_RATE |
+| 6 upper_row | 208, 275, 196, 36 | yes | | | | | STEP_COUNT |
+| 7 lower left (not built) | 52, 310, 152, 32 | | | | | yes | STEP_COUNT |
+| 8 side (not built) | 324, 166, 100, 58 | | | | yes | | HEART_RATE |
+
+These numbers are the built ones and win over the style guide where they differ by a few pixels.
+Weather, rain and the hourly chart are drawn by the face, because there is no default weather provider.
+
+## Changing the face
+
+`watchface.xml` and the images are generated. Edit `design/wff.py`, not the XML, or the next run overwrites your change.
+
+```
+cd design
+pip install -r requirements.txt
+python3 wff.py                 # writes XML, images and strings
+python3 draw_layouts.py        # layouts.png, needs JetBrains Mono installed on the system
+python3 draw_edge_cases.py     # edge_cases.png
+```
+
+- `wff.py`: the generator. `L.py`: mock-up geometry for all five layouts, so start there for Matrix, Giant and Hourly.
+- `s.py`, `d.py`, `g.py`: dot fonts and helpers inherited from the mock-ups.
+- `sim.py`: approximate renderer. Google's renderer wins any disagreement.
+
+XML gotchas already hit:
+- Whitespace inside `Font`, `Upper` or `Lower` becomes visible text. The generator strips it.
+- `ListConfiguration` can't sit directly inside `Complication` or `ListOption`. Wrap it in a `Group`.
+
+## After the test passes
+
+1. Build Matrix, Giant and Hourly from `L.py`, adding slots 7 and 8.
+2. Add their options, icons and presets, then rerun everything above.
+3. Before any Play release, make a private signing key. `dots-test.keystore` is public by design.
