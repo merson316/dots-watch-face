@@ -133,10 +133,24 @@ def fcols(a,b,k):
         o+=cond([(DAYOK(i),track(x,k)+(body if k==1 else bar(a)))])
     return o
 forecast=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]',full('fc_ok',both('fc',fcols)+span(DLO[0],DHI[0])))],NODATA('fc_none',lambda a,b,k:''.join(track(76+i*25,k) for i in range(5))))
-# Rain: chance today and the next five days. A dry day has no lit dots.
+# The watch gives one chance for all precipitation. The word comes from the conditions: whichever of rain and snow comes first,
+# now or in the next five hours. Sleet counts as snow.
+SNOWS,RAINS=(5,7,10,11),(4,6,9,12)
+def among(v,ids): return '('+' || '.join(f'{v} == {n}' for n in ids)+')'
+WET='"rain"'
+for i in range(5,-1,-1):
+    v='[WEATHER.CONDITION]' if i==0 else f'[WEATHER.HOURS.{i}.CONDITION]';ok='[WEATHER.IS_AVAILABLE]' if i==0 else f'[WEATHER.HOURS.{i}.IS_AVAILABLE]'
+    WET=f'({ok} && {among(v,SNOWS)}) ? "snow" : (({ok} && {among(v,RAINS)}) ? "rain" : ({WET}))'
+# Rain: chance today and the next five days. A dry day has no lit dots. Later days are white for snow, blue for rain.
 RP=['[WEATHER.CHANCE_OF_PRECIPITATION]']+[f'[WEATHER.DAYS.{i}.CHANCE_OF_PRECIPITATION]' for i in range(1,6)]
-def rcols(a,b,k): return ''.join(cond([(DAYOK(i),track(71+i*22,k)+cond([(f'{q} > 0',draw(dline(71+i*22,298,71+i*22,297.8,11,9*k,A0 if i==0 else a,tr('endY',f'297.8 - 11 * (clamp(round({q} * 8 / 100), 1, 8) - 1)'))))]))]) for i,q in enumerate(RP))
-rain=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]',full('rn_ok',both('rn',rcols)+cap(tmpl('rain %s%%',RP[0]))))],NODATA('rn_none',lambda a,b,k:''.join(track(71+i*22,k) for i in range(6))))
+def rcols(a,b,k):
+    o=''
+    for i,q in enumerate(RP):
+        x=71+i*22;bar=lambda c:draw(dline(x,298,x,297.8,11,9*k,c,tr('endY',f'297.8 - 11 * (clamp(round({q} * 8 / 100), 1, 8) - 1)')))
+        body=bar(A0) if i==0 else bar(a) if k<1 else cond([(among(f'[WEATHER.DAYS.{i}.CONDITION_DAY]',SNOWS),bar(SNOW))],bar(RAIN))
+        o+=cond([(DAYOK(i),track(x,k)+cond([(f'{q} > 0',body)]))])
+    return o
+rain=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]',full('rn_ok',both('rn',rcols)+cap(tmpl('%s %s%%',WET,RP[0]))))],NODATA('rn_none',lambda a,b,k:''.join(track(71+i*22,k) for i in range(6))))
 # Steps: 40 dots are the daily goal. The next dot to earn is "now"; at the goal, all are lit.
 SN='floor([STEP_PERCENT] * 40 / 100)'
 def sdots(done): return both('steps_d' if done else 'steps_n',lambda a,b,k:field(70,226,8,5,16,12*k,('0','39' if done else f'{SN} - 1'),('39','0') if done else (f'{SN} + 1','39'),'39' if done else SN,a,b,a if done else A0,(12 if done else 14)*k))
@@ -147,12 +161,12 @@ WEATHER='com.google.android.apps.weather/com.google.android.wearable.weather.pix
 def tap(name,x,y,w,h,target): return f'<PartDraw name="tap_{name}" x="{x}" y="{y}" width="{w}" height="{h}"><Launch target="{target}"/><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="#00000000"/></Rectangle></PartDraw>'
 def ptap(name,target): return tap(name,54,206,144,130,target)
 # ---------- ring layout
-def brow(y,val,lab,ok): # built-in row
+def brow(y,val,lab,ok,none): # built-in row
     def r_(v,l,c): return full('row',text(208,y-2,94,36,27,B_,c,'END',v,True)+text(312,y-2,92,36,22,M_,GY,'START',l,True))
-    return cond([(ok,r_(tmpl('%s',val),tmpl('%s',lab),WH))],r_('--',tmpl('%s',lab) if 'WEATHER' not in lab else 'weather',GY))
+    return cond([(ok,r_(tmpl('%s',val),tmpl('%s',lab),WH))],r_('--',none,GY))
 WX=pick('[WEATHER.CONDITION]',['weather','clear','cloudy','fog','rain','snow','rain','snow','sunny','storm','sleet','snow','rain','mist','cloudy','windy'])
-def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',WX,'[WEATHER.IS_AVAILABLE]').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
-def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]','"rain"','[WEATHER.IS_AVAILABLE]').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
+def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',WX,'[WEATHER.IS_AVAILABLE]','weather').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
+def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',WET,'[WEATHER.IS_AVAILABLE]','rain').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
 RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 3 px from the edge of the screen
 # A Pixel Watch shows unread notifications as a small bar below the ring at 6 o'clock. The ring opens there (seconds 29 to 31)
 # to point at it. Do Not Disturb and airplane mode cover the dot at 12 o'clock: a face can't detect those, so the ring stays whole there.

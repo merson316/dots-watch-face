@@ -198,9 +198,9 @@
             </PartDraw>
             <Condition>
               <Expressions>
-                <Expression name="c84_0"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 0]]></Expression>
+                <Expression name="c89_0"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 0]]></Expression>
               </Expressions>
-              <Compare expression="c84_0">
+              <Compare expression="c89_0">
                 <PartDraw x="194" y="418" width="68" height="38">
                   <Rectangle x="0" y="0" width="68" height="38">
                     <Fill color="#000000"/>
@@ -217,9 +217,9 @@
           </PartText>
           <Condition>
             <Expressions>
-              <Expression name="c85_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
+              <Expression name="c90_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
-            <Compare expression="c85_0">
+            <Compare expression="c90_0">
               <DigitalClock x="40" y="98" width="376" height="92" alpha="255">
                 <Variant mode="AMBIENT" target="alpha" value="0"/>
                 <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
@@ -238,9 +238,9 @@
           </Condition>
           <Condition>
             <Expressions>
-              <Expression name="c86_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
+              <Expression name="c91_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
-            <Compare expression="c86_0">
+            <Compare expression="c91_0">
               <DigitalClock x="40" y="98" width="376" height="92" alpha="0">
                 <Variant mode="AMBIENT" target="alpha" value="255"/>
                 <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
@@ -1529,9 +1529,9 @@
                 <Group name="p_rain" x="0" y="0" width="456" height="456">
                   <Condition>
                     <Expressions>
-                      <Expression name="c81_0"><![CDATA[[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]]]></Expression>
+                      <Expression name="c86_0"><![CDATA[[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]]]></Expression>
                     </Expressions>
-                    <Compare expression="c81_0">
+                    <Compare expression="c86_0">
                       <Group name="rn_ok" x="0" y="0" width="456" height="456">
                         <Group name="rn_on" x="0" y="0" width="456" height="456">
                           <Variant mode="AMBIENT" target="alpha" value="0"/>
@@ -1562,9 +1562,9 @@
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c60_0"><![CDATA[[WEATHER.DAYS.1.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c61_0"><![CDATA[[WEATHER.DAYS.1.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c60_0">
+                            <Compare expression="c61_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="93" startY="298" endX="93" endY="220.8">
                                   <Stroke color="#333333" thickness="8" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1572,24 +1572,39 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c59_0"><![CDATA[[WEATHER.DAYS.1.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c60_0"><![CDATA[[WEATHER.DAYS.1.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c59_0">
-                                  <PartDraw x="0" y="0" width="456" height="456">
-                                    <Line startX="93" startY="298" endX="93" endY="297.8">
-                                      <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
-                                      <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.1.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
-                                    </Line>
-                                  </PartDraw>
+                                <Compare expression="c60_0">
+                                  <Condition>
+                                    <Expressions>
+                                      <Expression name="c59_0"><![CDATA[([WEATHER.DAYS.1.CONDITION_DAY] == 5 || [WEATHER.DAYS.1.CONDITION_DAY] == 7 || [WEATHER.DAYS.1.CONDITION_DAY] == 10 || [WEATHER.DAYS.1.CONDITION_DAY] == 11)]]></Expression>
+                                    </Expressions>
+                                    <Compare expression="c59_0">
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="93" startY="298" endX="93" endY="297.8">
+                                          <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.1.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Compare>
+                                    <Default>
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="93" startY="298" endX="93" endY="297.8">
+                                          <Stroke color="#4DA3FF" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.1.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Default>
+                                  </Condition>
                                 </Compare>
                               </Condition>
                             </Compare>
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c62_0"><![CDATA[[WEATHER.DAYS.2.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c64_0"><![CDATA[[WEATHER.DAYS.2.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c62_0">
+                            <Compare expression="c64_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="115" startY="298" endX="115" endY="220.8">
                                   <Stroke color="#333333" thickness="8" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1597,24 +1612,39 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c61_0"><![CDATA[[WEATHER.DAYS.2.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c63_0"><![CDATA[[WEATHER.DAYS.2.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c61_0">
-                                  <PartDraw x="0" y="0" width="456" height="456">
-                                    <Line startX="115" startY="298" endX="115" endY="297.8">
-                                      <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
-                                      <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.2.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
-                                    </Line>
-                                  </PartDraw>
+                                <Compare expression="c63_0">
+                                  <Condition>
+                                    <Expressions>
+                                      <Expression name="c62_0"><![CDATA[([WEATHER.DAYS.2.CONDITION_DAY] == 5 || [WEATHER.DAYS.2.CONDITION_DAY] == 7 || [WEATHER.DAYS.2.CONDITION_DAY] == 10 || [WEATHER.DAYS.2.CONDITION_DAY] == 11)]]></Expression>
+                                    </Expressions>
+                                    <Compare expression="c62_0">
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="115" startY="298" endX="115" endY="297.8">
+                                          <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.2.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Compare>
+                                    <Default>
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="115" startY="298" endX="115" endY="297.8">
+                                          <Stroke color="#4DA3FF" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.2.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Default>
+                                  </Condition>
                                 </Compare>
                               </Condition>
                             </Compare>
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c64_0"><![CDATA[[WEATHER.DAYS.3.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c67_0"><![CDATA[[WEATHER.DAYS.3.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c64_0">
+                            <Compare expression="c67_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="137" startY="298" endX="137" endY="220.8">
                                   <Stroke color="#333333" thickness="8" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1622,24 +1652,39 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c63_0"><![CDATA[[WEATHER.DAYS.3.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c66_0"><![CDATA[[WEATHER.DAYS.3.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c63_0">
-                                  <PartDraw x="0" y="0" width="456" height="456">
-                                    <Line startX="137" startY="298" endX="137" endY="297.8">
-                                      <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
-                                      <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.3.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
-                                    </Line>
-                                  </PartDraw>
+                                <Compare expression="c66_0">
+                                  <Condition>
+                                    <Expressions>
+                                      <Expression name="c65_0"><![CDATA[([WEATHER.DAYS.3.CONDITION_DAY] == 5 || [WEATHER.DAYS.3.CONDITION_DAY] == 7 || [WEATHER.DAYS.3.CONDITION_DAY] == 10 || [WEATHER.DAYS.3.CONDITION_DAY] == 11)]]></Expression>
+                                    </Expressions>
+                                    <Compare expression="c65_0">
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="137" startY="298" endX="137" endY="297.8">
+                                          <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.3.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Compare>
+                                    <Default>
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="137" startY="298" endX="137" endY="297.8">
+                                          <Stroke color="#4DA3FF" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.3.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Default>
+                                  </Condition>
                                 </Compare>
                               </Condition>
                             </Compare>
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c66_0"><![CDATA[[WEATHER.DAYS.4.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c70_0"><![CDATA[[WEATHER.DAYS.4.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c66_0">
+                            <Compare expression="c70_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="159" startY="298" endX="159" endY="220.8">
                                   <Stroke color="#333333" thickness="8" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1647,24 +1692,39 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c65_0"><![CDATA[[WEATHER.DAYS.4.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c69_0"><![CDATA[[WEATHER.DAYS.4.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c65_0">
-                                  <PartDraw x="0" y="0" width="456" height="456">
-                                    <Line startX="159" startY="298" endX="159" endY="297.8">
-                                      <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
-                                      <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.4.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
-                                    </Line>
-                                  </PartDraw>
+                                <Compare expression="c69_0">
+                                  <Condition>
+                                    <Expressions>
+                                      <Expression name="c68_0"><![CDATA[([WEATHER.DAYS.4.CONDITION_DAY] == 5 || [WEATHER.DAYS.4.CONDITION_DAY] == 7 || [WEATHER.DAYS.4.CONDITION_DAY] == 10 || [WEATHER.DAYS.4.CONDITION_DAY] == 11)]]></Expression>
+                                    </Expressions>
+                                    <Compare expression="c68_0">
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="159" startY="298" endX="159" endY="297.8">
+                                          <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.4.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Compare>
+                                    <Default>
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="159" startY="298" endX="159" endY="297.8">
+                                          <Stroke color="#4DA3FF" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.4.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Default>
+                                  </Condition>
                                 </Compare>
                               </Condition>
                             </Compare>
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c68_0"><![CDATA[[WEATHER.DAYS.5.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c73_0"><![CDATA[[WEATHER.DAYS.5.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c68_0">
+                            <Compare expression="c73_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="181" startY="298" endX="181" endY="220.8">
                                   <Stroke color="#333333" thickness="8" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1672,15 +1732,30 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c67_0"><![CDATA[[WEATHER.DAYS.5.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c72_0"><![CDATA[[WEATHER.DAYS.5.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c67_0">
-                                  <PartDraw x="0" y="0" width="456" height="456">
-                                    <Line startX="181" startY="298" endX="181" endY="297.8">
-                                      <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
-                                      <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.5.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
-                                    </Line>
-                                  </PartDraw>
+                                <Compare expression="c72_0">
+                                  <Condition>
+                                    <Expressions>
+                                      <Expression name="c71_0"><![CDATA[([WEATHER.DAYS.5.CONDITION_DAY] == 5 || [WEATHER.DAYS.5.CONDITION_DAY] == 7 || [WEATHER.DAYS.5.CONDITION_DAY] == 10 || [WEATHER.DAYS.5.CONDITION_DAY] == 11)]]></Expression>
+                                    </Expressions>
+                                    <Compare expression="c71_0">
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="181" startY="298" endX="181" endY="297.8">
+                                          <Stroke color="#F4F4F4" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.5.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Compare>
+                                    <Default>
+                                      <PartDraw x="0" y="0" width="456" height="456">
+                                        <Line startX="181" startY="298" endX="181" endY="297.8">
+                                          <Stroke color="#4DA3FF" thickness="9" cap="ROUND" dashIntervals="0.1 10.9"/>
+                                          <Transform target="endY" value="297.8 - 11 * (clamp(round([WEATHER.DAYS.5.CHANCE_OF_PRECIPITATION] * 8 / 100), 1, 8) - 1)"/>
+                                        </Line>
+                                      </PartDraw>
+                                    </Default>
+                                  </Condition>
                                 </Compare>
                               </Condition>
                             </Compare>
@@ -1690,9 +1765,9 @@
                           <Variant mode="AMBIENT" target="alpha" value="255"/>
                           <Condition>
                             <Expressions>
-                              <Expression name="c70_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c75_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c70_0">
+                            <Compare expression="c75_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="71" startY="298" endX="71" endY="220.8">
                                   <Stroke color="#1E1E1E" thickness="4.96" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1700,9 +1775,9 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c69_0"><![CDATA[[WEATHER.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c74_0"><![CDATA[[WEATHER.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c69_0">
+                                <Compare expression="c74_0">
                                   <PartDraw x="0" y="0" width="456" height="456">
                                     <Line startX="71" startY="298" endX="71" endY="297.8">
                                       <Stroke color="[CONFIGURATION.accent.0]" thickness="5.58" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1715,9 +1790,9 @@
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c72_0"><![CDATA[[WEATHER.DAYS.1.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c77_0"><![CDATA[[WEATHER.DAYS.1.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c72_0">
+                            <Compare expression="c77_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="93" startY="298" endX="93" endY="220.8">
                                   <Stroke color="#1E1E1E" thickness="4.96" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1725,9 +1800,9 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c71_0"><![CDATA[[WEATHER.DAYS.1.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c76_0"><![CDATA[[WEATHER.DAYS.1.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c71_0">
+                                <Compare expression="c76_0">
                                   <PartDraw x="0" y="0" width="456" height="456">
                                     <Line startX="93" startY="298" endX="93" endY="297.8">
                                       <Stroke color="#8A8A8A" thickness="5.58" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1740,9 +1815,9 @@
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c74_0"><![CDATA[[WEATHER.DAYS.2.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c79_0"><![CDATA[[WEATHER.DAYS.2.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c74_0">
+                            <Compare expression="c79_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="115" startY="298" endX="115" endY="220.8">
                                   <Stroke color="#1E1E1E" thickness="4.96" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1750,9 +1825,9 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c73_0"><![CDATA[[WEATHER.DAYS.2.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c78_0"><![CDATA[[WEATHER.DAYS.2.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c73_0">
+                                <Compare expression="c78_0">
                                   <PartDraw x="0" y="0" width="456" height="456">
                                     <Line startX="115" startY="298" endX="115" endY="297.8">
                                       <Stroke color="#8A8A8A" thickness="5.58" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1765,9 +1840,9 @@
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c76_0"><![CDATA[[WEATHER.DAYS.3.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c81_0"><![CDATA[[WEATHER.DAYS.3.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c76_0">
+                            <Compare expression="c81_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="137" startY="298" endX="137" endY="220.8">
                                   <Stroke color="#1E1E1E" thickness="4.96" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1775,9 +1850,9 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c75_0"><![CDATA[[WEATHER.DAYS.3.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c80_0"><![CDATA[[WEATHER.DAYS.3.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c75_0">
+                                <Compare expression="c80_0">
                                   <PartDraw x="0" y="0" width="456" height="456">
                                     <Line startX="137" startY="298" endX="137" endY="297.8">
                                       <Stroke color="#8A8A8A" thickness="5.58" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1790,9 +1865,9 @@
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c78_0"><![CDATA[[WEATHER.DAYS.4.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c83_0"><![CDATA[[WEATHER.DAYS.4.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c78_0">
+                            <Compare expression="c83_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="159" startY="298" endX="159" endY="220.8">
                                   <Stroke color="#1E1E1E" thickness="4.96" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1800,9 +1875,9 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c77_0"><![CDATA[[WEATHER.DAYS.4.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c82_0"><![CDATA[[WEATHER.DAYS.4.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c77_0">
+                                <Compare expression="c82_0">
                                   <PartDraw x="0" y="0" width="456" height="456">
                                     <Line startX="159" startY="298" endX="159" endY="297.8">
                                       <Stroke color="#8A8A8A" thickness="5.58" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1815,9 +1890,9 @@
                           </Condition>
                           <Condition>
                             <Expressions>
-                              <Expression name="c80_0"><![CDATA[[WEATHER.DAYS.5.IS_AVAILABLE]]]></Expression>
+                              <Expression name="c85_0"><![CDATA[[WEATHER.DAYS.5.IS_AVAILABLE]]]></Expression>
                             </Expressions>
-                            <Compare expression="c80_0">
+                            <Compare expression="c85_0">
                               <PartDraw x="0" y="0" width="456" height="456">
                                 <Line startX="181" startY="298" endX="181" endY="220.8">
                                   <Stroke color="#1E1E1E" thickness="4.96" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1825,9 +1900,9 @@
                               </PartDraw>
                               <Condition>
                                 <Expressions>
-                                  <Expression name="c79_0"><![CDATA[[WEATHER.DAYS.5.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
+                                  <Expression name="c84_0"><![CDATA[[WEATHER.DAYS.5.CHANCE_OF_PRECIPITATION] > 0]]></Expression>
                                 </Expressions>
-                                <Compare expression="c79_0">
+                                <Compare expression="c84_0">
                                   <PartDraw x="0" y="0" width="456" height="456">
                                     <Line startX="181" startY="298" endX="181" endY="297.8">
                                       <Stroke color="#8A8A8A" thickness="5.58" cap="ROUND" dashIntervals="0.1 10.9"/>
@@ -1842,7 +1917,7 @@
                         <PartText x="51" y="302" width="150" height="34">
                           <Variant mode="AMBIENT" target="alpha" value="0"/>
                           <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                            <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#F4F4F4"><Lower><Template>rain %s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/></Template></Lower></Font>
+                            <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#F4F4F4"><Lower><Template>%s %s%%<Parameter expression="([WEATHER.IS_AVAILABLE] &amp;&amp; ([WEATHER.CONDITION] == 5 || [WEATHER.CONDITION] == 7 || [WEATHER.CONDITION] == 10 || [WEATHER.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.IS_AVAILABLE] &amp;&amp; ([WEATHER.CONDITION] == 4 || [WEATHER.CONDITION] == 6 || [WEATHER.CONDITION] == 9 || [WEATHER.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.1.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.1.CONDITION] == 5 || [WEATHER.HOURS.1.CONDITION] == 7 || [WEATHER.HOURS.1.CONDITION] == 10 || [WEATHER.HOURS.1.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.1.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.1.CONDITION] == 4 || [WEATHER.HOURS.1.CONDITION] == 6 || [WEATHER.HOURS.1.CONDITION] == 9 || [WEATHER.HOURS.1.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.2.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.2.CONDITION] == 5 || [WEATHER.HOURS.2.CONDITION] == 7 || [WEATHER.HOURS.2.CONDITION] == 10 || [WEATHER.HOURS.2.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.2.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.2.CONDITION] == 4 || [WEATHER.HOURS.2.CONDITION] == 6 || [WEATHER.HOURS.2.CONDITION] == 9 || [WEATHER.HOURS.2.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.3.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.3.CONDITION] == 5 || [WEATHER.HOURS.3.CONDITION] == 7 || [WEATHER.HOURS.3.CONDITION] == 10 || [WEATHER.HOURS.3.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.3.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.3.CONDITION] == 4 || [WEATHER.HOURS.3.CONDITION] == 6 || [WEATHER.HOURS.3.CONDITION] == 9 || [WEATHER.HOURS.3.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.4.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.4.CONDITION] == 5 || [WEATHER.HOURS.4.CONDITION] == 7 || [WEATHER.HOURS.4.CONDITION] == 10 || [WEATHER.HOURS.4.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.4.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.4.CONDITION] == 4 || [WEATHER.HOURS.4.CONDITION] == 6 || [WEATHER.HOURS.4.CONDITION] == 9 || [WEATHER.HOURS.4.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.5.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.5.CONDITION] == 5 || [WEATHER.HOURS.5.CONDITION] == 7 || [WEATHER.HOURS.5.CONDITION] == 10 || [WEATHER.HOURS.5.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.5.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.5.CONDITION] == 4 || [WEATHER.HOURS.5.CONDITION] == 6 || [WEATHER.HOURS.5.CONDITION] == 9 || [WEATHER.HOURS.5.CONDITION] == 12)) ? &quot;rain&quot; : (&quot;rain&quot;))))))))))))"/><Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/></Template></Lower></Font>
                           </Text>
                         </PartText>
                       </Group>
@@ -1936,15 +2011,15 @@
                 <Group name="p_steps" x="0" y="0" width="456" height="456">
                   <Condition>
                     <Expressions>
-                      <Expression name="c83_0"><![CDATA[[STEP_GOAL] > 0]]></Expression>
+                      <Expression name="c88_0"><![CDATA[[STEP_GOAL] > 0]]></Expression>
                     </Expressions>
-                    <Compare expression="c83_0">
+                    <Compare expression="c88_0">
                       <Group name="st_ok" x="0" y="0" width="456" height="456">
                         <Condition>
                           <Expressions>
-                            <Expression name="c82_0"><![CDATA[[STEP_PERCENT] >= 100]]></Expression>
+                            <Expression name="c87_0"><![CDATA[[STEP_PERCENT] >= 100]]></Expression>
                           </Expressions>
-                          <Compare expression="c82_0">
+                          <Compare expression="c87_0">
                             <Group name="steps_d_on" x="0" y="0" width="456" height="456">
                               <Variant mode="AMBIENT" target="alpha" value="0"/>
                               <PartDraw x="0" y="0" width="456" height="456">
@@ -2376,9 +2451,9 @@
             <Variant mode="AMBIENT" target="alpha" value="0"/>
             <Condition>
               <Expressions>
-                <Expression name="c87_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+                <Expression name="c92_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
               </Expressions>
-              <Compare expression="c87_0">
+              <Compare expression="c92_0">
                 <Group name="row" x="0" y="0" width="456" height="456">
                   <PartText x="208" y="208" width="94" height="36">
                     <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2409,9 +2484,9 @@
             </Condition>
             <Condition>
               <Expressions>
-                <Expression name="c88_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+                <Expression name="c93_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
               </Expressions>
-              <Compare expression="c88_0">
+              <Compare expression="c93_0">
                 <Group name="row" x="0" y="0" width="456" height="456">
                   <PartText x="208" y="243" width="94" height="36">
                     <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2420,7 +2495,7 @@
                   </PartText>
                   <PartText x="312" y="243" width="92" height="36">
                     <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                      <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Template>%s<Parameter expression="&quot;rain&quot;"/></Template></Font>
+                      <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Template>%s<Parameter expression="([WEATHER.IS_AVAILABLE] &amp;&amp; ([WEATHER.CONDITION] == 5 || [WEATHER.CONDITION] == 7 || [WEATHER.CONDITION] == 10 || [WEATHER.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.IS_AVAILABLE] &amp;&amp; ([WEATHER.CONDITION] == 4 || [WEATHER.CONDITION] == 6 || [WEATHER.CONDITION] == 9 || [WEATHER.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.1.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.1.CONDITION] == 5 || [WEATHER.HOURS.1.CONDITION] == 7 || [WEATHER.HOURS.1.CONDITION] == 10 || [WEATHER.HOURS.1.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.1.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.1.CONDITION] == 4 || [WEATHER.HOURS.1.CONDITION] == 6 || [WEATHER.HOURS.1.CONDITION] == 9 || [WEATHER.HOURS.1.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.2.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.2.CONDITION] == 5 || [WEATHER.HOURS.2.CONDITION] == 7 || [WEATHER.HOURS.2.CONDITION] == 10 || [WEATHER.HOURS.2.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.2.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.2.CONDITION] == 4 || [WEATHER.HOURS.2.CONDITION] == 6 || [WEATHER.HOURS.2.CONDITION] == 9 || [WEATHER.HOURS.2.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.3.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.3.CONDITION] == 5 || [WEATHER.HOURS.3.CONDITION] == 7 || [WEATHER.HOURS.3.CONDITION] == 10 || [WEATHER.HOURS.3.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.3.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.3.CONDITION] == 4 || [WEATHER.HOURS.3.CONDITION] == 6 || [WEATHER.HOURS.3.CONDITION] == 9 || [WEATHER.HOURS.3.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.4.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.4.CONDITION] == 5 || [WEATHER.HOURS.4.CONDITION] == 7 || [WEATHER.HOURS.4.CONDITION] == 10 || [WEATHER.HOURS.4.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.4.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.4.CONDITION] == 4 || [WEATHER.HOURS.4.CONDITION] == 6 || [WEATHER.HOURS.4.CONDITION] == 9 || [WEATHER.HOURS.4.CONDITION] == 12)) ? &quot;rain&quot; : (([WEATHER.HOURS.5.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.5.CONDITION] == 5 || [WEATHER.HOURS.5.CONDITION] == 7 || [WEATHER.HOURS.5.CONDITION] == 10 || [WEATHER.HOURS.5.CONDITION] == 11)) ? &quot;snow&quot; : (([WEATHER.HOURS.5.IS_AVAILABLE] &amp;&amp; ([WEATHER.HOURS.5.CONDITION] == 4 || [WEATHER.HOURS.5.CONDITION] == 6 || [WEATHER.HOURS.5.CONDITION] == 9 || [WEATHER.HOURS.5.CONDITION] == 12)) ? &quot;rain&quot; : (&quot;rain&quot;))))))))))))"/></Template></Font>
                     </Text>
                   </PartText>
                 </Group>
@@ -2434,7 +2509,7 @@
                   </PartText>
                   <PartText x="312" y="243" width="92" height="36">
                     <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                      <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Template>%s<Parameter expression="&quot;rain&quot;"/></Template></Font>
+                      <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8">rain</Font>
                     </Text>
                   </PartText>
                 </Group>
@@ -2461,9 +2536,9 @@
             <Variant mode="AMBIENT" target="alpha" value="0"/>
             <Condition>
               <Expressions>
-                <Expression name="c89_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+                <Expression name="c94_0"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
               </Expressions>
-              <Compare expression="c89_0">
+              <Compare expression="c94_0">
                 <PartText x="78" y="46" width="300" height="34">
                   <Text align="CENTER" maxLines="1" ellipsis="TRUE">
                     <Font family="jetbrains_mono_medium" size="25" minSize="20" color="#F4F4F4"><Template>%s %s %s %s°<Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/><Parameter expression="[WEATHER.TEMPERATURE]"/></Template></Font>
@@ -2489,9 +2564,9 @@
           </Group>
           <Condition>
             <Expressions>
-              <Expression name="c90_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
+              <Expression name="c95_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
-            <Compare expression="c90_0">
+            <Compare expression="c95_0">
               <DigitalClock x="40" y="109" width="376" height="92" alpha="255">
                 <Variant mode="AMBIENT" target="alpha" value="0"/>
                 <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
@@ -2510,9 +2585,9 @@
           </Condition>
           <Condition>
             <Expressions>
-              <Expression name="c91_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
+              <Expression name="c96_0"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
             </Expressions>
-            <Compare expression="c91_0">
+            <Compare expression="c96_0">
               <DigitalClock x="40" y="109" width="376" height="92" alpha="0">
                 <Variant mode="AMBIENT" target="alpha" value="255"/>
                 <TimeText x="0" y="0" width="376" height="92" format="hh:mm" hourFormat="24" align="CENTER">
@@ -2552,25 +2627,25 @@
                     <Group name="big_n" x="0" y="5" width="144" height="119">
                       <Condition>
                         <Expressions>
-                          <Expression name="c92_0"><![CDATA[textLength([COMPLICATION.TEXT]) <= 2]]></Expression>
-                          <Expression name="c92_1"><![CDATA[textLength([COMPLICATION.TEXT]) <= 3]]></Expression>
-                          <Expression name="c92_2"><![CDATA[textLength([COMPLICATION.TEXT]) <= 5]]></Expression>
+                          <Expression name="c97_0"><![CDATA[textLength([COMPLICATION.TEXT]) <= 2]]></Expression>
+                          <Expression name="c97_1"><![CDATA[textLength([COMPLICATION.TEXT]) <= 3]]></Expression>
+                          <Expression name="c97_2"><![CDATA[textLength([COMPLICATION.TEXT]) <= 5]]></Expression>
                         </Expressions>
-                        <Compare expression="c92_0">
+                        <Compare expression="c97_0">
                           <PartText x="0" y="0" width="144" height="84" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="84"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></BitmapFont>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c92_1">
+                        <Compare expression="c97_1">
                           <PartText x="0" y="14" width="144" height="56" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="56"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></BitmapFont>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c92_2">
+                        <Compare expression="c97_2">
                           <PartText x="0" y="24" width="144" height="32" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="32"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Upper></BitmapFont>
@@ -2587,17 +2662,17 @@
                       </Condition>
                       <Condition>
                         <Expressions>
-                          <Expression name="c93_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                          <Expression name="c93_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                          <Expression name="c98_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                          <Expression name="c98_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                         </Expressions>
-                        <Compare expression="c93_0">
+                        <Compare expression="c98_0">
                           <PartText x="0" y="88" width="144" height="34">
                             <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
                               <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#A8A8A8"><Lower><Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template></Lower></Font>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c93_1">
+                        <Compare expression="c98_1">
                           <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
                             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
                           </PartImage>
@@ -2617,10 +2692,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c94_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
-                    <Expression name="c94_1"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c99_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c99_1"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c94_0">
+                  <Compare expression="c99_0">
                     <Group name="d_i" x="0" y="0" width="144" height="124">
                       <PartImage x="56" y="20" width="32" height="32" tintColor="[CONFIGURATION.accent.3]">
                         <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -2632,7 +2707,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c94_1">
+                  <Compare expression="c99_1">
                     <Group name="d_t" x="0" y="0" width="144" height="124">
                       <PartText x="22" y="28" width="100" height="42">
                         <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2669,25 +2744,25 @@
                     <Group name="big_n" x="0" y="5" width="144" height="119">
                       <Condition>
                         <Expressions>
-                          <Expression name="c95_0"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE]))) <= 2]]></Expression>
-                          <Expression name="c95_1"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE]))) <= 3]]></Expression>
-                          <Expression name="c95_2"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE]))) <= 5]]></Expression>
+                          <Expression name="c100_0"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE]))) <= 2]]></Expression>
+                          <Expression name="c100_1"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE]))) <= 3]]></Expression>
+                          <Expression name="c100_2"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE]))) <= 5]]></Expression>
                         </Expressions>
-                        <Compare expression="c95_0">
+                        <Compare expression="c100_0">
                           <PartText x="0" y="0" width="144" height="84" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="84"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Upper></BitmapFont>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c95_1">
+                        <Compare expression="c100_1">
                           <PartText x="0" y="14" width="144" height="56" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="56"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Upper></BitmapFont>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c95_2">
+                        <Compare expression="c100_2">
                           <PartText x="0" y="24" width="144" height="32" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="32"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Upper></BitmapFont>
@@ -2704,17 +2779,17 @@
                       </Condition>
                       <Condition>
                         <Expressions>
-                          <Expression name="c96_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                          <Expression name="c96_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                          <Expression name="c101_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                          <Expression name="c101_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                         </Expressions>
-                        <Compare expression="c96_0">
+                        <Compare expression="c101_0">
                           <PartText x="0" y="88" width="144" height="34">
                             <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
                               <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#A8A8A8"><Lower><Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template></Lower></Font>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c96_1">
+                        <Compare expression="c101_1">
                           <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
                             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
                           </PartImage>
@@ -2734,10 +2809,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c97_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
-                    <Expression name="c97_1"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c102_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c102_1"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c97_0">
+                  <Compare expression="c102_0">
                     <Group name="d_i" x="0" y="0" width="144" height="124">
                       <PartImage x="56" y="20" width="32" height="32" tintColor="[CONFIGURATION.accent.3]">
                         <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -2749,7 +2824,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c97_1">
+                  <Compare expression="c102_1">
                     <Group name="d_t" x="0" y="0" width="144" height="124">
                       <PartText x="22" y="28" width="100" height="42">
                         <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2786,25 +2861,25 @@
                     <Group name="big_n" x="0" y="5" width="144" height="119">
                       <Condition>
                         <Expressions>
-                          <Expression name="c98_0"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE]))) <= 2]]></Expression>
-                          <Expression name="c98_1"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE]))) <= 3]]></Expression>
-                          <Expression name="c98_2"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE]))) <= 5]]></Expression>
+                          <Expression name="c103_0"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE]))) <= 2]]></Expression>
+                          <Expression name="c103_1"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE]))) <= 3]]></Expression>
+                          <Expression name="c103_2"><![CDATA[textLength(([COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE]))) <= 5]]></Expression>
                         </Expressions>
-                        <Compare expression="c98_0">
+                        <Compare expression="c103_0">
                           <PartText x="0" y="0" width="144" height="84" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="84"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Upper></BitmapFont>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c98_1">
+                        <Compare expression="c103_1">
                           <PartText x="0" y="14" width="144" height="56" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="56"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Upper></BitmapFont>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c98_2">
+                        <Compare expression="c103_2">
                           <PartText x="0" y="24" width="144" height="32" tintColor="[CONFIGURATION.accent.0]">
                             <Text align="CENTER" maxLines="1">
                               <BitmapFont family="big" size="32"><Upper><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Upper></BitmapFont>
@@ -2821,17 +2896,17 @@
                       </Condition>
                       <Condition>
                         <Expressions>
-                          <Expression name="c99_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                          <Expression name="c99_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                          <Expression name="c104_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                          <Expression name="c104_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                         </Expressions>
-                        <Compare expression="c99_0">
+                        <Compare expression="c104_0">
                           <PartText x="0" y="88" width="144" height="34">
                             <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
                               <Font family="jetbrains_mono_medium" size="24" minSize="20" color="#A8A8A8"><Lower><Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template></Lower></Font>
                             </Text>
                           </PartText>
                         </Compare>
-                        <Compare expression="c99_1">
+                        <Compare expression="c104_1">
                           <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
                             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
                           </PartImage>
@@ -2851,10 +2926,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c100_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
-                    <Expression name="c100_1"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c105_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c105_1"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c100_0">
+                  <Compare expression="c105_0">
                     <Group name="d_i" x="0" y="0" width="144" height="124">
                       <PartImage x="56" y="20" width="32" height="32" tintColor="[CONFIGURATION.accent.3]">
                         <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -2866,7 +2941,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c100_1">
+                  <Compare expression="c105_1">
                     <Group name="d_t" x="0" y="0" width="144" height="124">
                       <PartText x="22" y="28" width="100" height="42">
                         <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -2976,19 +3051,19 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c104_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null]]></Expression>
+                    <Expression name="c109_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c104_0">
+                  <Compare expression="c109_0">
                     <Condition>
                       <Expressions>
-                        <Expression name="c103_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null && textLength([COMPLICATION.TEXT]) == ([COMPLICATION.RANGED_VALUE_VALUE] >= 100 ? 3 : ([COMPLICATION.RANGED_VALUE_VALUE] >= 10 ? 2 : 1))]]></Expression>
+                        <Expression name="c108_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null && textLength([COMPLICATION.TEXT]) == ([COMPLICATION.RANGED_VALUE_VALUE] >= 100 ? 3 : ([COMPLICATION.RANGED_VALUE_VALUE] >= 10 ? 2 : 1))]]></Expression>
                       </Expressions>
-                      <Compare expression="c103_0">
+                      <Compare expression="c108_0">
                         <Condition>
                           <Expressions>
-                            <Expression name="c101_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
+                            <Expression name="c106_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
                           </Expressions>
-                          <Compare expression="c101_0">
+                          <Compare expression="c106_0">
                             <PartText x="44" y="19" width="160" height="35">
                               <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
                                 <Font family="jetbrains_mono_bold" size="25" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s%% low<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
@@ -3007,9 +3082,9 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c102_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
+                            <Expression name="c107_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
                           </Expressions>
-                          <Compare expression="c102_0">
+                          <Compare expression="c107_0">
                             <PartText x="44" y="19" width="160" height="35">
                               <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
                                 <Font family="jetbrains_mono_bold" size="25" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s low<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
@@ -3055,19 +3130,19 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c108_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null]]></Expression>
+                    <Expression name="c113_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c108_0">
+                  <Compare expression="c113_0">
                     <Condition>
                       <Expressions>
-                        <Expression name="c107_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null && textLength([COMPLICATION.TEXT]) == ([COMPLICATION.RANGED_VALUE_VALUE] >= 100 ? 3 : ([COMPLICATION.RANGED_VALUE_VALUE] >= 10 ? 2 : 1))]]></Expression>
+                        <Expression name="c112_0"><![CDATA[[COMPLICATION.RANGED_VALUE_MIN] == 0 && [COMPLICATION.RANGED_VALUE_MAX] == 100 && [COMPLICATION.RANGED_VALUE_VALUE] - [BATTERY_PERCENT] <= 2 && [BATTERY_PERCENT] - [COMPLICATION.RANGED_VALUE_VALUE] <= 2 && [COMPLICATION.TEXT] != null && textLength([COMPLICATION.TEXT]) == ([COMPLICATION.RANGED_VALUE_VALUE] >= 100 ? 3 : ([COMPLICATION.RANGED_VALUE_VALUE] >= 10 ? 2 : 1))]]></Expression>
                       </Expressions>
-                      <Compare expression="c107_0">
+                      <Compare expression="c112_0">
                         <Condition>
                           <Expressions>
-                            <Expression name="c105_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
+                            <Expression name="c110_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
                           </Expressions>
-                          <Compare expression="c105_0">
+                          <Compare expression="c110_0">
                             <PartText x="160" y="9" width="76" height="36">
                               <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
                                 <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s%%<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
@@ -3086,9 +3161,9 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c106_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
+                            <Expression name="c111_0"><![CDATA[[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]]]></Expression>
                           </Expressions>
-                          <Compare expression="c106_0">
+                          <Compare expression="c111_0">
                             <PartText x="160" y="9" width="76" height="36">
                               <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
                                 <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
@@ -3173,10 +3248,10 @@
               <Group name="b_r" x="0" y="8" width="248" height="54">
                 <Condition>
                   <Expressions>
-                    <Expression name="c109_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                    <Expression name="c109_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c114_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c114_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c109_0">
+                  <Compare expression="c114_0">
                     <Group name="b_t" x="0" y="0" width="248" height="54">
                       <PartText x="20" y="9" width="112" height="36">
                         <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3190,7 +3265,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c109_1">
+                  <Compare expression="c114_1">
                     <Group name="b_i" x="0" y="0" width="248" height="54">
                       <PartText x="20" y="9" width="112" height="36">
                         <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3221,10 +3296,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c110_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                    <Expression name="c110_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c115_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c115_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c110_0">
+                  <Compare expression="c115_0">
                     <Group name="b_t" x="0" y="0" width="248" height="54">
                       <PartText x="20" y="9" width="112" height="36">
                         <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3238,7 +3313,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c110_1">
+                  <Compare expression="c115_1">
                     <Group name="b_i" x="0" y="0" width="248" height="54">
                       <PartText x="20" y="9" width="112" height="36">
                         <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3280,10 +3355,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c111_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                    <Expression name="c111_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c116_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c116_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c111_0">
+                  <Compare expression="c116_0">
                     <Group name="c_t" x="0" y="0" width="100" height="100">
                       <PartText x="6" y="18" width="88" height="36">
                         <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3297,7 +3372,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c111_1">
+                  <Compare expression="c116_1">
                     <Group name="c_ic" x="0" y="0" width="100" height="100">
                       <PartImage x="37" y="16" width="26" height="26" tintColor="#B4B4B8">
                         <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -3499,10 +3574,10 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c112_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                    <Expression name="c112_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c117_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                    <Expression name="c117_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                   </Expressions>
-                  <Compare expression="c112_0">
+                  <Compare expression="c117_0">
                     <Group name="c_t" x="0" y="0" width="100" height="100">
                       <PartText x="6" y="18" width="88" height="36">
                         <Text align="CENTER" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3516,7 +3591,7 @@
                       </PartText>
                     </Group>
                   </Compare>
-                  <Compare expression="c112_1">
+                  <Compare expression="c117_1">
                     <Group name="c_ic" x="0" y="0" width="100" height="100">
                       <PartImage x="37" y="16" width="26" height="26" tintColor="#B4B4B8">
                         <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
@@ -3588,10 +3663,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c113_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c113_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c118_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c118_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c113_0">
+                <Compare expression="c118_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3605,7 +3680,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c113_1">
+                <Compare expression="c118_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3635,10 +3710,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c114_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c114_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c119_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c119_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c114_0">
+                <Compare expression="c119_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3652,7 +3727,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c114_1">
+                <Compare expression="c119_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3682,10 +3757,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c115_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c115_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c120_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c120_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c115_0">
+                <Compare expression="c120_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3699,7 +3774,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c115_1">
+                <Compare expression="c120_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3734,10 +3809,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c116_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c116_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c121_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c121_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c116_0">
+                <Compare expression="c121_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3751,7 +3826,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c116_1">
+                <Compare expression="c121_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3781,10 +3856,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c117_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c117_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c122_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c122_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c117_0">
+                <Compare expression="c122_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3798,7 +3873,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c117_1">
+                <Compare expression="c122_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3828,10 +3903,10 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c118_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
-                  <Expression name="c118_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                  <Expression name="c123_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c123_1"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c118_0">
+                <Compare expression="c123_0">
                   <Group name="vt" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -3845,7 +3920,7 @@
                     </PartText>
                   </Group>
                 </Compare>
-                <Compare expression="c118_1">
+                <Compare expression="c123_1">
                   <Group name="vi" x="0" y="0" width="196" height="36">
                     <PartText x="0" y="0" width="94" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">

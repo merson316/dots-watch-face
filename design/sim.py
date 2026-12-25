@@ -36,7 +36,7 @@ class P:
         assert s.nx()==')'
         return {'round':lambda a:int(math.floor(a+.5)),'floor':lambda a:int(math.floor(a)),'clamp':lambda v,l,h:max(l,min(h,v)),'textLength':lambda a:len(str(a))}[x](*a)
 class R:
-    def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5),unread=0,charging=False,battery=84,steps=65,days=((2,8,2,30),(1,6,12,40),(-1,4,11,70),(3,9,8,90),(5,11,9,60),(4,8,1,0))):
+    def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5),unread=0,charging=False,battery=84,steps=65,days=((2,8,2,30),(1,6,12,40),(-1,4,11,70),(3,9,8,90),(5,11,9,60),(4,8,1,0)),hourly=(2,2,2,2,2)):
         s.t=etree.parse(xml).getroot();s.cfg=cfg;s.comp=comp;s.amb=ambient;s.cur=None;s.now=now
         moond={0:0,7:2,14:4,21:6}.get(moon,1 if moon<7 else 3 if moon<14 else 5 if moon<21 else 7)
         s.e=dict(UNREAD_NOTIFICATION_COUNT=unread,BATTERY_CHARGING_STATUS=charging,BATTERY_PERCENT=battery,DAY=now.day,DAY_OF_WEEK=now.isoweekday()%7+1,DAYS_IN_MONTH=calendar.monthrange(now.year,now.month)[1],WEEK_IN_YEAR=(now.timetuple().tm_yday-1)//7+1,HOUR_0_23=now.hour,MINUTE=now.minute,SECOND=now.second,DAY_OF_WEEK_S=now.strftime('%a'),MONTH_S=now.strftime('%b'),IS_24_HOUR_MODE=h24,MOON_PHASE_POSITION=moon,MOON_PHASE_TYPE=moond)
@@ -45,7 +45,7 @@ class R:
         for i in range(1,6):
             g=f'WEATHER.DAYS.{i}.';s.e[g+'IS_AVAILABLE']=ok=wx and i<len(days)
             s.e.update({g+a:days[i][j] if ok else None for j,a in enumerate(('TEMPERATURE_LOW','TEMPERATURE_HIGH','CONDITION_DAY','CHANCE_OF_PRECIPITATION'))})
-        for i in range(1,6): s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=wx;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i]
+        for i in range(1,6): s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=wx;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i];s.e[f'WEATHER.HOURS.{i}.CONDITION']=hourly[i-1]
         s.col={o.get('id'):o.get('colors').split() for o in s.t.iter('ColorOption')}
         s.bf={f.get('name'):{c.get('name'):c for c in f} for f in s.t.find('BitmapFonts')}
         s.slots=set();allr=set()
