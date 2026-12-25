@@ -105,7 +105,10 @@ def hcols(a,b,k,lit=True):
     if lit: o+=draw(''.join(dline(71+i*22,298,71+i*22,297.8,11,9*k,A0 if i==0 else a,tr('endY',f'297.8 - 11 * (1 + round(({t} - {LO}) * 6 / ({HI} - {LO} + 0.001)))')) for i,t in enumerate(T)))
     return o
 OKH=' && '.join(['[WEATHER.IS_AVAILABLE]']+[f'[WEATHER.HOURS.{i}.IS_AVAILABLE]' for i in range(1,6)])
-hrs=cond([(OKH,full('hours_ok',both('hours',lambda a,b,k:hcols(a,b,k))+cap('next 6h')))],full('hours_none',both('hours_empty',lambda a,b,k:hcols(a,b,k,False))+cap('no data',col=GY)))
+# coldest to warmest of the six columns
+RL,RH=f'round({LO})',f'round({HI})'
+HCAP=cond([(f'{RL} == {RH}',cap(tmpl('%s°',RL))),(f'{RL} < 0',cap(tmpl('%s to %s°',RL,RH)))],cap(tmpl('%s–%s°',RL,RH)))
+hrs=cond([(OKH,full('hours_ok',both('hours',lambda a,b,k:hcols(a,b,k))+HCAP))],full('hours_none',both('hours_empty',lambda a,b,k:hcols(a,b,k,False))+cap('no data',col=GY)))
 # ---------- tap areas: the face draws these parts itself, so they need their own action. Slots bring theirs.
 WEATHER='com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity' # Pixel Watch; WFF has no weather shortcut
 def tap(name,x,y,w,h,target): return f'<PartDraw name="tap_{name}" x="{x}" y="{y}" width="{w}" height="{h}"><Launch target="{target}"/><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="#00000000"/></Rectangle></PartDraw>'
@@ -118,7 +121,12 @@ WX=pick('[WEATHER.CONDITION]',['weather','clear','cloudy','fog','rain','snow','r
 def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',WX,'[WEATHER.IS_AVAILABLE]').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
 def brow_r(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]','"rain"','[WEATHER.IS_AVAILABLE]').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
 C228=2*math.pi*212
-seconds=full('seconds',draw(darc(228,228,212,60,359.5,8,'#333333'))+draw(darc(228,228,212,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,16,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6')),pre=HIDE)
+# Wear OS draws its icons over the ring at 6 o'clock: a dot for notifications, and one status icon beside it. When the face
+# can tell that one is there, it hides the ring dots of seconds 29 to 31. It can't see airplane mode, Do Not Disturb
+# or battery saver that was turned on by hand.
+ICONS='[UNREAD_NOTIFICATION_COUNT] > 0 || [BATTERY_IS_LOW]'
+gap=cond([(ICONS,draw('<Rectangle x="0" y="0" width="68" height="38"><Fill color="#000000"/></Rectangle>',194,418,68,38))])
+seconds=full('seconds',draw(darc(228,228,212,60,359.5,8,'#333333'))+draw(darc(228,228,212,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,16,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6'))+gap,pre=HIDE)
 ring=full('ring',seconds+date(56)+clock(105)+lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER)))])+full('ring_rows',brow_w(211)+brow_r(244)+tap('weather',208,209,196,66,WEATHER),pre=HIDE))
 # ---------- modules layout
 mdate=full('m_date',cond([('[WEATHER.IS_AVAILABLE]',text(78,46,300,34,25,M_,WH,'CENTER',tmpl('%s %s %s %s°','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]','[WEATHER.TEMPERATURE]')))],text(78,46,300,34,25,M_,WH,'CENTER',DATE)),pre=HIDE)+full('m_date_dim',text(78,46,300,34,25,M_,'#8A8A8A','CENTER',DATE),' alpha="0"',SHOW)
