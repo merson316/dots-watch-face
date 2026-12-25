@@ -34,7 +34,7 @@ class P:
         assert s.nx()=='(';a=[s.tern()]
         while s.pk()==',': s.nx();a.append(s.tern())
         assert s.nx()==')'
-        return {'round':lambda a:int(math.floor(a+.5)),'floor':lambda a:int(math.floor(a)),'clamp':lambda v,l,h:max(l,min(h,v)),'textLength':lambda a:len(str(a))}[x](*a)
+        return {'round':lambda a:int(math.floor(a+.5)),'floor':lambda a:int(math.floor(a)),'clamp':lambda v,l,h:max(l,min(h,v)),'textLength':lambda a:len(str(a)),'subText':lambda a,i,j:str(a)[i:j]}[x](*a)
 class R:
     def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5),unread=0,charging=False,battery=84,steps=65,days=((2,8,2,30),(1,6,12,40),(-1,4,11,70),(3,9,8,90),(5,11,9,60),(4,8,1,0)),hourly=(2,2,2,2,2),chance=30,uv=1):
         s.t=etree.parse(xml).getroot();s.cfg=cfg={'labels':'words',**cfg};s.comp=comp;s.amb=ambient;s.cur=None;s.now=now

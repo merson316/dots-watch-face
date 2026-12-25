@@ -210,12 +210,17 @@ GV,GT='[COMPLICATION.GOAL_PROGRESS_VALUE]','[COMPLICATION.GOAL_PROGRESS_TARGET_V
 FR={'RANGED_VALUE':f'(clamp({RV}, {RA}, {RB}) - {RA}) / ({RB} - {RA})','GOAL_PROGRESS':f'clamp({GV}, 0, {GT}) / {GT}'}
 def img(x,y,s,tint,res=IC): return f'<PartImage x="{x}" y="{y}" width="{s}" height="{s}"{f" tintColor={chr(34)}{tint}{chr(34)}" if tint else ""}><Image resource="{res}"/></PartImage>'
 S=lambda e:tmpl('%s',e)
-def crow(t_,w,split,col,word): # value + label row, h 36
+# Goal reached: the watch's own goal, or 10,000 when it does not share one. A slot's number is text, so 10,000 is told by its length:
+# five digits, or six characters with a separator. "6,482" also has five, so the second character must not be a separator.
+SEP2=' || '.join(f'subText({TX}, 1, 2) == "{c}"' for c in ',. ')
+GOAL=f'([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100) || ([STEP_GOAL] <= 0 && (textLength({TX}) >= 6 || (textLength({TX}) == 5 && !({SEP2}))))'
+def crow(t_,w,split,col,word,hit=None): # value + label row, h 36
     v=VAL[t_]
-    row_=lambda n,lab:grp(n,0,0,w,36,text(0,0,split-10,36,27,B_,col,'END',S(v),True)+lab)
-    words=lambda n,b:row_(n,text(split,0,w-split,36,22,M_,GY,'START',b,True,True))
+    row_=lambda n,lab,c=col:grp(n,0,0,w,36,text(0,0,split-10,36,27,B_,c,'END',S(v),True)+lab)
+    words=lambda n,b,c=col:row_(n,text(split,0,w-split,36,22,M_,GY,'START',b,True,True),c)
+    named=cond([(hit,words('vg',word,A0))],words('vw',word)) if hit else words('vw',word)
     # A Pixel Watch sends steps and heart rate with an icon and no title. The face can't see which app fills a slot, so "Row labels" decides.
-    icon_=grp('labels',0,0,w,36,lst('labels',[('words',words('vw',word)),('icons',row_('vi',img(split,7,22,GY)))]))
+    icon_=grp('labels',0,0,w,36,lst('labels',[('words',grp('named',0,0,w,36,named)),('icons',row_('vi',img(split,7,22,GY)))]))
     return cond([(f'{TI} != null',words('vt',S(TI)))],cond([(f'{IC} != null',icon_)],text(6,0,w-6,36,27,B_,col,'START',S(v),True)))
 def slot(i,name,x,y,w,h,bound,types,dflt,bodies):
     dp=f'<DefaultProviderPolicy defaultSystemProvider="{dflt[0]}" defaultSystemProviderType="{dflt[1]}"/>'
@@ -273,7 +278,7 @@ slots=slot(1,'left',54,214,144,124,box(144,124,0),TXT+IMG,('HEART_RATE','SHORT_T
  +slot(3,'middle',197,230,100,100,ov(100,100),TXT+IMG,('SUNRISE_SUNSET','SHORT_TEXT'),circ)\
  +slot(4,'right',305,230,100,100,ov(100,100),['GOAL_PROGRESS','RANGED_VALUE','SHORT_TEXT']+IMG,('STEP_COUNT','SHORT_TEXT'),circ)\
  +slot(5,'lower_row',203,313,186,36,box(186,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,186,94,A0,'bpm'),w=186,h=36))\
- +slot(6,'upper_row',203,278,186,36,box(186,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,186,94,WH,'steps'),w=186,h=36))
+ +slot(6,'upper_row',203,278,186,36,box(186,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,186,94,WH,'steps',GOAL if t_=='SHORT_TEXT' else '[STEP_GOAL] > 0 && [STEP_PERCENT] >= 100'),w=186,h=36))
 # ---------- settings
 TH=[('red','Red','#FF3B30 #4A1A17 #D6281F #FFFFFF'),('amber','Amber','#FFB020 #4A3508 #FFB020 #000000'),('green','Green','#4BE38A #123F26 #4BE38A #000000'),('blue','Blue','#5AB0FF #16324D #5AB0FF #000000'),('white','White','#F4F4F4 #4A4A4A #F4F4F4 #000000')]
 strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_panel':'Panel','set_labels':'Row labels','labels_words':'Words','labels_icons':'Icons','layout_ring':'Ring','layout_modules':'Modules','preset_everyday':'Everyday','preset_widgets':'Widgets',

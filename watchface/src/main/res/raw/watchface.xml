@@ -4155,17 +4155,19 @@
                       <Group name="labels" x="0" y="0" width="186" height="36">
                         <ListConfiguration id="labels">
                           <ListOption id="words">
-                            <Group name="vw" x="0" y="0" width="186" height="36">
-                              <PartText x="0" y="0" width="84" height="36">
-                                <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-                                </Text>
-                              </PartText>
-                              <PartText x="94" y="0" width="92" height="36">
-                                <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>bpm</Lower></Font>
-                                </Text>
-                              </PartText>
+                            <Group name="named" x="0" y="0" width="186" height="36">
+                              <Group name="vw" x="0" y="0" width="186" height="36">
+                                <PartText x="0" y="0" width="84" height="36">
+                                  <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                    <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+                                  </Text>
+                                </PartText>
+                                <PartText x="94" y="0" width="92" height="36">
+                                  <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                    <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>bpm</Lower></Font>
+                                  </Text>
+                                </PartText>
+                              </Group>
                             </Group>
                           </ListOption>
                           <ListOption id="icons">
@@ -4228,17 +4230,19 @@
                       <Group name="labels" x="0" y="0" width="186" height="36">
                         <ListConfiguration id="labels">
                           <ListOption id="words">
-                            <Group name="vw" x="0" y="0" width="186" height="36">
-                              <PartText x="0" y="0" width="84" height="36">
-                                <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
-                                </Text>
-                              </PartText>
-                              <PartText x="94" y="0" width="92" height="36">
-                                <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>bpm</Lower></Font>
-                                </Text>
-                              </PartText>
+                            <Group name="named" x="0" y="0" width="186" height="36">
+                              <Group name="vw" x="0" y="0" width="186" height="36">
+                                <PartText x="0" y="0" width="84" height="36">
+                                  <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                    <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
+                                  </Text>
+                                </PartText>
+                                <PartText x="94" y="0" width="92" height="36">
+                                  <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                    <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>bpm</Lower></Font>
+                                  </Text>
+                                </PartText>
+                              </Group>
                             </Group>
                           </ListOption>
                           <ListOption id="icons">
@@ -4301,17 +4305,19 @@
                       <Group name="labels" x="0" y="0" width="186" height="36">
                         <ListConfiguration id="labels">
                           <ListOption id="words">
-                            <Group name="vw" x="0" y="0" width="186" height="36">
-                              <PartText x="0" y="0" width="84" height="36">
-                                <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Font>
-                                </Text>
-                              </PartText>
-                              <PartText x="94" y="0" width="92" height="36">
-                                <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>bpm</Lower></Font>
-                                </Text>
-                              </PartText>
+                            <Group name="named" x="0" y="0" width="186" height="36">
+                              <Group name="vw" x="0" y="0" width="186" height="36">
+                                <PartText x="0" y="0" width="84" height="36">
+                                  <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                    <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Font>
+                                  </Text>
+                                </PartText>
+                                <PartText x="94" y="0" width="92" height="36">
+                                  <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                    <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>bpm</Lower></Font>
+                                  </Text>
+                                </PartText>
+                              </Group>
                             </Group>
                           </ListOption>
                           <ListOption id="icons">
@@ -4354,9 +4360,9 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c134_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c135_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c134_0">
+                <Compare expression="c135_0">
                   <Group name="vt" x="0" y="0" width="186" height="36">
                     <PartText x="0" y="0" width="84" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -4373,23 +4379,46 @@
                 <Default>
                   <Condition>
                     <Expressions>
-                      <Expression name="c133_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                      <Expression name="c134_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                     </Expressions>
-                    <Compare expression="c133_0">
+                    <Compare expression="c134_0">
                       <Group name="labels" x="0" y="0" width="186" height="36">
                         <ListConfiguration id="labels">
                           <ListOption id="words">
-                            <Group name="vw" x="0" y="0" width="186" height="36">
-                              <PartText x="0" y="0" width="84" height="36">
-                                <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
-                                </Text>
-                              </PartText>
-                              <PartText x="94" y="0" width="92" height="36">
-                                <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
-                                </Text>
-                              </PartText>
+                            <Group name="named" x="0" y="0" width="186" height="36">
+                              <Condition>
+                                <Expressions>
+                                  <Expression name="c133_0"><![CDATA[([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100) || ([STEP_GOAL] <= 0 && (textLength([COMPLICATION.TEXT]) >= 6 || (textLength([COMPLICATION.TEXT]) == 5 && !(subText([COMPLICATION.TEXT], 1, 2) == "," || subText([COMPLICATION.TEXT], 1, 2) == "." || subText([COMPLICATION.TEXT], 1, 2) == " "))))]]></Expression>
+                                </Expressions>
+                                <Compare expression="c133_0">
+                                  <Group name="vg" x="0" y="0" width="186" height="36">
+                                    <PartText x="0" y="0" width="84" height="36">
+                                      <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+                                      </Text>
+                                    </PartText>
+                                    <PartText x="94" y="0" width="92" height="36">
+                                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
+                                      </Text>
+                                    </PartText>
+                                  </Group>
+                                </Compare>
+                                <Default>
+                                  <Group name="vw" x="0" y="0" width="186" height="36">
+                                    <PartText x="0" y="0" width="84" height="36">
+                                      <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font>
+                                      </Text>
+                                    </PartText>
+                                    <PartText x="94" y="0" width="92" height="36">
+                                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
+                                      </Text>
+                                    </PartText>
+                                  </Group>
+                                </Default>
+                              </Condition>
                             </Group>
                           </ListOption>
                           <ListOption id="icons">
@@ -4427,9 +4456,9 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c136_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c138_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c136_0">
+                <Compare expression="c138_0">
                   <Group name="vt" x="0" y="0" width="186" height="36">
                     <PartText x="0" y="0" width="84" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -4446,23 +4475,46 @@
                 <Default>
                   <Condition>
                     <Expressions>
-                      <Expression name="c135_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                      <Expression name="c137_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                     </Expressions>
-                    <Compare expression="c135_0">
+                    <Compare expression="c137_0">
                       <Group name="labels" x="0" y="0" width="186" height="36">
                         <ListConfiguration id="labels">
                           <ListOption id="words">
-                            <Group name="vw" x="0" y="0" width="186" height="36">
-                              <PartText x="0" y="0" width="84" height="36">
-                                <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
-                                </Text>
-                              </PartText>
-                              <PartText x="94" y="0" width="92" height="36">
-                                <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
-                                </Text>
-                              </PartText>
+                            <Group name="named" x="0" y="0" width="186" height="36">
+                              <Condition>
+                                <Expressions>
+                                  <Expression name="c136_0"><![CDATA[[STEP_GOAL] > 0 && [STEP_PERCENT] >= 100]]></Expression>
+                                </Expressions>
+                                <Compare expression="c136_0">
+                                  <Group name="vg" x="0" y="0" width="186" height="36">
+                                    <PartText x="0" y="0" width="84" height="36">
+                                      <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
+                                      </Text>
+                                    </PartText>
+                                    <PartText x="94" y="0" width="92" height="36">
+                                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
+                                      </Text>
+                                    </PartText>
+                                  </Group>
+                                </Compare>
+                                <Default>
+                                  <Group name="vw" x="0" y="0" width="186" height="36">
+                                    <PartText x="0" y="0" width="84" height="36">
+                                      <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.RANGED_VALUE_VALUE])"/></Template></Font>
+                                      </Text>
+                                    </PartText>
+                                    <PartText x="94" y="0" width="92" height="36">
+                                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
+                                      </Text>
+                                    </PartText>
+                                  </Group>
+                                </Default>
+                              </Condition>
                             </Group>
                           </ListOption>
                           <ListOption id="icons">
@@ -4500,9 +4552,9 @@
             <ListOption id="ring">
               <Condition>
                 <Expressions>
-                  <Expression name="c138_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+                  <Expression name="c141_0"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
                 </Expressions>
-                <Compare expression="c138_0">
+                <Compare expression="c141_0">
                   <Group name="vt" x="0" y="0" width="186" height="36">
                     <PartText x="0" y="0" width="84" height="36">
                       <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
@@ -4519,23 +4571,46 @@
                 <Default>
                   <Condition>
                     <Expressions>
-                      <Expression name="c137_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                      <Expression name="c140_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
                     </Expressions>
-                    <Compare expression="c137_0">
+                    <Compare expression="c140_0">
                       <Group name="labels" x="0" y="0" width="186" height="36">
                         <ListConfiguration id="labels">
                           <ListOption id="words">
-                            <Group name="vw" x="0" y="0" width="186" height="36">
-                              <PartText x="0" y="0" width="84" height="36">
-                                <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Font>
-                                </Text>
-                              </PartText>
-                              <PartText x="94" y="0" width="92" height="36">
-                                <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
-                                  <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
-                                </Text>
-                              </PartText>
+                            <Group name="named" x="0" y="0" width="186" height="36">
+                              <Condition>
+                                <Expressions>
+                                  <Expression name="c139_0"><![CDATA[[STEP_GOAL] > 0 && [STEP_PERCENT] >= 100]]></Expression>
+                                </Expressions>
+                                <Compare expression="c139_0">
+                                  <Group name="vg" x="0" y="0" width="186" height="36">
+                                    <PartText x="0" y="0" width="84" height="36">
+                                      <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Font>
+                                      </Text>
+                                    </PartText>
+                                    <PartText x="94" y="0" width="92" height="36">
+                                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
+                                      </Text>
+                                    </PartText>
+                                  </Group>
+                                </Compare>
+                                <Default>
+                                  <Group name="vw" x="0" y="0" width="186" height="36">
+                                    <PartText x="0" y="0" width="84" height="36">
+                                      <Text align="END" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_bold" size="27" minSize="20" color="#F4F4F4"><Template>%s<Parameter expression="[COMPLICATION.TEXT] != null ? [COMPLICATION.TEXT] : round([COMPLICATION.GOAL_PROGRESS_VALUE])"/></Template></Font>
+                                      </Text>
+                                    </PartText>
+                                    <PartText x="94" y="0" width="92" height="36">
+                                      <Text align="START" maxLines="1" ellipsis="TRUE" isAutoSize="TRUE">
+                                        <Font family="jetbrains_mono_medium" size="22" minSize="20" color="#A8A8A8"><Lower>steps</Lower></Font>
+                                      </Text>
+                                    </PartText>
+                                  </Group>
+                                </Default>
+                              </Condition>
                             </Group>
                           </ListOption>
                           <ListOption id="icons">

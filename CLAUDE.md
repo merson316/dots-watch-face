@@ -72,7 +72,8 @@ Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`
 ## Design rules
 
 - Digital, dense with data, modern. Black background, never a light one.
-- The accent marks "now" only: live second, today, this hour, heart rate, battery gauge. Exception, at Sean's request: Forecast colours each day by its weather
+- The accent marks "now" only: live second, today, this hour, heart rate, battery gauge, and the step count once the goal is reached (10,000 if the watch
+  does not share its goal; only when Row labels is Words, as the face can't tell which app is in the row). Exception, at Sean's request: Forecast colours each day by its weather
   (yellow sun, blue rain, grey cloud, white snow, purple storm), also in always-on, dimmed. Today is the first column, with its letter in the accent colour.
   Rain uses the same blue and white for later days.
 - The watch gives one chance for all precipitation. The word "rain" or "snow" comes from the conditions: whichever is first, now or in the next five hours.
