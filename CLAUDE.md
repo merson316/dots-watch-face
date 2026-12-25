@@ -77,6 +77,8 @@ Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`
   Rain uses the same blue and white for later days.
 - The watch gives one chance for all precipitation. The word "rain" or "snow" comes from the conditions: whichever is first, now or in the next five hours.
   When it is dry now, the weather row says when it starts, such as "rain 2h", and the row below says "chance".
+  When it is wet now, it says when that stops ("dry 2h"). With no rain or snow near, the chance row turns into "7 UV" from UV 6, or today's high at 0%.
+- Ring's panel (centred on x = 128) and rows (203 to 389) line up with the edges of the time. The watch sends steps without a comma.
 - A Pixel Watch sends steps and heart rate with an icon and no title (the emulator sends titles). A face can't see which app fills a slot, so the setting
   Row labels decides: Words writes "steps" and "bpm" next to any app that sends no title, Icons shows the app's icon.
 - The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.
@@ -94,8 +96,8 @@ WFF allows eight per face in total, and each has one fixed position, so layouts 
 | 2 bottom | 104, 350, 248, 72 (Ring draws the gauge 18 lower than Modules) | yes | yes | yes | | yes | WATCH_BATTERY |
 | 3 middle | 197, 230, 100, 100 | | yes | yes | | | SUNRISE_SUNSET |
 | 4 right | 305, 230, 100, 100 | | yes | yes | yes | | STEP_COUNT |
-| 5 lower_row | 208, 313, 196, 36 | yes | | | | yes | HEART_RATE |
-| 6 upper_row | 208, 278, 196, 36 | yes | | | | | STEP_COUNT |
+| 5 lower_row | 203, 313, 186, 36 | yes | | | | yes | HEART_RATE |
+| 6 upper_row | 203, 278, 186, 36 | yes | | | | | STEP_COUNT |
 | 7 lower left (not built) | 52, 310, 152, 32 | | | | | yes | STEP_COUNT |
 | 8 side (not built) | 324, 166, 100, 58 | | | | yes | | HEART_RATE |
 

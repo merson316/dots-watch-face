@@ -21,28 +21,28 @@ def moon(pos,cx=131,cy=256,p=11,R=4.5):
             (lit if on else dk).append((cx+x*p,cy+y*p))
     return lit,dk
 HRS=[7,8,8,7,6,5]
-def hours(v,x0=76,y0=298):
+def hours(v,x0=75.5,y0=298):
     lo,hi=min(v),max(v);now=[];on=[];of=[]
     for i,t_ in enumerate(v):
         n=2+round((t_-lo)*6/max(1,hi-lo))
-        for k in range(8): (of if k>=n else now if i==0 else on).append((x0+i*22,y0-k*11))
+        for k in range(8): (of if k>=n else now if i==0 else on).append((x0+i*23,y0-k*11))
     return now,on,of
 def panel(k,a,aod=False):
     A,AD=a;d=.62 if aod else 1;w='#8A8A8A' if aod else W;m='#2C2C2C' if aod else M
     if k=='Month':
-        p,n,f=month(1,31,25);return [path(f,m,11*d),path(p,w,11*d),path(n,A,13*d)],'week 52'
+        p,n,f=month(1,31,25,85,217,16);return [path(f,m,12*d),path(p,w,12*d),path(n,A,14*d)],'week 52'
     if k=='Day':
-        h=fld(78,226,6,4,21);return [path(h[12:],m,14*d),path(h[:11],w,14*d),path(h[11:12],A,16*d)],'day 48%'
+        h=fld(78,226,6,4,22);return [path(h[12:],m,14*d),path(h[:11],w,14*d),path(h[11:12],A,16*d)],'day 48%'
     if k=='Pulse': return ([] if aod else [path(grid(cells('68',D),71,219,12),A,10.5)]),'bpm'
     if k=='Moon':
-        l,q=moon(16);return [path(l,w,9.5*d),path(q,m,9.5*d)],'waning'
+        l,q=moon(16,133);return [path(l,w,9.5*d),path(q,m,9.5*d)],'waning'
     if k in('Forecast','Rain'):
         o=[]
         for i,(l,h,c) in enumerate([(2,5,'#A8A8A8'),(1,4,'#4DA3FF'),(0,3,'#4DA3FF'),(3,6,'#FFD23F'),(4,7,'#FFD23F')] if k=='Forecast' else [(0,1,A),(0,2,W),(0,5,W),(0,6,W),(0,4,W),(0,0,W)]):
-            pt=[((81+i*25 if k=='Forecast' else 76+i*22),298-j*11) for j in range(8)];o+=[path(pt[:l]+pt[h+1:],O,8*d),path(pt[l:h+1],w if aod else c,9*d)]
+            pt=[((77+i*28 if k=='Forecast' else 75.5+i*23),298-j*11) for j in range(8)];o+=[path(pt[:l]+pt[h+1:],O,8*d),path(pt[l:h+1],w if aod else c,9*d)]
         return o,'2–8°' if k=='Forecast' else 'rain 30%'
     if k=='Steps':
-        h=fld(75,226,8,5,16);return [path(h[26:],m,12*d),path(h[:25],w,12*d),path(h[25:26],A,14*d)],'goal 65%'
+        h=fld(77,226,8,5,16);return [path(h[26:],m,12*d),path(h[:25],w,12*d),path(h[25:26],A,14*d)],'goal 65%'
     if k=='Hours':
         n,o,f=hours(HRS);return [path(f,'#1E1E1E' if aod else O,8*d),path(o,w,9*d),path(n,A,9*d)],'next 6h'
 ROWS=[('7°','cloudy'),('6,482','steps'),('68','bpm'),('30%','rain')]
