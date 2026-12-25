@@ -36,6 +36,13 @@ def panel(k,a,aod=False):
     if k=='Pulse': return ([] if aod else [path(grid(cells('68',D),71,219,12),A,10.5)]),'bpm'
     if k=='Moon':
         l,q=moon(16);return [path(l,w,9.5*d),path(q,m,9.5*d)],'waning'
+    if k in('Forecast','Rain'):
+        o=[]
+        for i,(l,h,c) in enumerate([(2,5,'#A8A8A8'),(1,4,'#4DA3FF'),(0,3,'#4DA3FF'),(3,6,'#FFD23F'),(4,7,'#FFD23F')] if k=='Forecast' else [(0,1,A),(0,2,W),(0,5,W),(0,6,W),(0,4,W),(0,0,W)]):
+            pt=[((81+i*25 if k=='Forecast' else 76+i*22),298-j*11) for j in range(8)];o+=[path(pt[:l]+pt[h+1:],O,8*d),path(pt[l:h+1],w if aod else c,9*d)]
+        return o,'2–8°' if k=='Forecast' else 'rain 30%'
+    if k=='Steps':
+        h=fld(75,226,8,5,16);return [path(h[26:],m,12*d),path(h[:25],w,12*d),path(h[25:26],A,14*d)],'goal 65%'
     if k=='Hours':
         n,o,f=hours(HRS);return [path(f,'#1E1E1E' if aod else O,8*d),path(o,w,9*d),path(n,A,9*d)],'next 6h'
 ROWS=[('7°','cloudy'),('6,482','steps'),('68','bpm'),('30%','rain')]

@@ -49,6 +49,9 @@ System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulat
   "9% low" in the accent colour. Modules only has room for the colour.
 - `design/draw_watch_icons.py` draws the face with these icons in place. Use it, not the emulator, to judge them.
 
+Forecast, Rain and Steps were drawn by Google's renderer with fixed values put in place of the sources, because the emulator has no weather.
+Not confirmed on the watch yet.
+
 Live weather and the Hours caption (coldest to warmest) work on the watch. Not confirmed there yet: the taps, the editor.
 The watch's screenshots are 480 x 480. The face is designed in 456 units and scales up.
 
@@ -63,15 +66,18 @@ Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`
 | `childSettingIds="panel"` shows Panel for Ring only | Cosmetic. Panel has no effect in Modules. |
 | A `0.1 N` dash with round caps draws separate round dots (confirmed on the emulator) | Swap to images, or an arc with `renderMode="MASK"` over a dot image |
 | `WEATHER.HOURS.1` is the next hour | Shift the index in the Hours panel |
+| `WEATHER.DAYS.1` is tomorrow (the docs say "days from now"), and the watch supplies days 1 to 5 | Shift the index in Forecast and Rain. Missing days are left out. |
+| The watch supplies `[STEP_GOAL]` and `[STEP_PERCENT]`. The emulator gives 0 for both, so Steps shows "no data" there. | Take the value from a complication slot instead |
 
 ## Design rules
 
 - Digital, dense with data, modern. Black background, never a light one.
-- The accent marks "now" only: live second, today, this hour, heart rate, battery gauge.
+- The accent marks "now" only: live second, today, this hour, heart rate, battery gauge. Exception, at Sean's request: Forecast colours each day by its weather
+  (yellow sun, blue rain, grey cloud, white snow, purple storm). Today is the first column there.
 - The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.
 - No large weather icon.
 - Always-on: thinner dots, time, date and panel only. Limits are 15% of pixels lit and 10 MB of images.
-- One face with five layouts. Ring's panel is Month, Day, Moon, Hours or Complication.
+- One face with five layouts. Ring's panel is Month, Day, Moon, Hours, Forecast, Rain, Steps or Complication.
 
 ## Slots
 
@@ -80,11 +86,11 @@ WFF allows eight per face in total, and each has one fixed position, so layouts 
 | Slot | x, y, w, h | Ring | Modules | Matrix | Giant | Hourly | Default |
 |---|---|---|---|---|---|---|---|
 | 1 left | 54, 214, 144, 124 | panel | yes | yes | | | HEART_RATE |
-| 2 bottom | 104, 350, 248, 54 | yes | yes | yes | | yes | WATCH_BATTERY |
+| 2 bottom | 104, 350, 248, 72 (Ring draws the gauge 18 lower than Modules) | yes | yes | yes | | yes | WATCH_BATTERY |
 | 3 middle | 197, 230, 100, 100 | | yes | yes | | | SUNRISE_SUNSET |
 | 4 right | 305, 230, 100, 100 | | yes | yes | yes | | STEP_COUNT |
-| 5 lower_row | 208, 308, 196, 36 | yes | | | | yes | HEART_RATE |
-| 6 upper_row | 208, 275, 196, 36 | yes | | | | | STEP_COUNT |
+| 5 lower_row | 208, 313, 196, 36 | yes | | | | yes | HEART_RATE |
+| 6 upper_row | 208, 278, 196, 36 | yes | | | | | STEP_COUNT |
 | 7 lower left (not built) | 52, 310, 152, 32 | | | | | yes | STEP_COUNT |
 | 8 side (not built) | 324, 166, 100, 58 | | | | yes | | HEART_RATE |
 

@@ -69,7 +69,7 @@ def clock(y):
         return cond([('[IS_24_HOUR_MODE]',c('hh:mm','24'))],c('h:mm','12'))
     return one('time',HIDE,255)+one('time_dim',SHOW,0)
 DATE=tmpl('%s %s %s','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]')
-def date(y): return text(88,y,280,34,25,M_,WH,'CENTER',DATE,pre='<Variant mode="AMBIENT" target="alpha" value="144"/>')
+def date(y): return text(88,y,280,36,25,M_,WH,'CENTER',DATE,pre='<Variant mode="AMBIENT" target="alpha" value="144"/>')
 # ---------- dot fields: cells first..last lit before / after "now"
 def field(x0,y0,cols,nrows,p,d,past,fut,now,cp,cf,cn,dn):
     """past/fut = (first,last) cell expressions; now = cell expression"""
@@ -107,8 +107,41 @@ def hcols(a,b,k,lit=True):
 OKH=' && '.join(['[WEATHER.IS_AVAILABLE]']+[f'[WEATHER.HOURS.{i}.IS_AVAILABLE]' for i in range(1,6)])
 # coldest to warmest of the six columns
 RL,RH=f'round({LO})',f'round({HI})'
-HCAP=cond([(f'{RL} == {RH}',cap(tmpl('%s°',RL))),(f'{RL} < 0',cap(tmpl('%s to %s°',RL,RH)))],cap(tmpl('%s–%s°',RL,RH)))
+def span(lo,hi): return cond([(f'{lo} == {hi}',cap(tmpl('%s°',lo)))],cond([(f'{lo} < 0',cap(tmpl('%s to %s°',lo,hi)))],cap(tmpl('%s–%s°',lo,hi))))
+HCAP=span(RL,RH)
 hrs=cond([(OKH,full('hours_ok',both('hours',lambda a,b,k:hcols(a,b,k))+HCAP))],full('hours_none',both('hours_empty',lambda a,b,k:hcols(a,b,k,False))+cap('no data',col=GY)))
+NODATA=lambda name,mk:full(name,both(name+'_e',mk)+cap('no data',col=GY))
+# ---------- days ahead: the watch may supply fewer than five, so each day has its own check and is left out when missing
+DAYOK=lambda i:'[WEATHER.IS_AVAILABLE]' if i==0 else f'[WEATHER.DAYS.{i}.IS_AVAILABLE]'
+def track(x,k): return draw(dline(x,298,x,298-77.2,11,8*k,'#333333' if k==1 else '#1E1E1E'))
+# Forecast: lowest to highest temperature, coloured by the weather. Today is the first column.
+SUN,RAIN,CLOUD,SNOW,STORM='#FFD23F','#4DA3FF','#A8A8A8','#F4F4F4','#B48CFF'
+SKY=[(SUN,(1,8)),(RAIN,(4,6,12)),(SNOW,(5,7,10,11)),(STORM,(9,))] # condition numbers; all others are CLOUD
+DLO=['[WEATHER.DAY_TEMPERATURE_LOW]']+[f'[WEATHER.DAYS.{i}.TEMPERATURE_LOW]' for i in range(1,5)]
+DHI=['[WEATHER.DAY_TEMPERATURE_HIGH]']+[f'[WEATHER.DAYS.{i}.TEMPERATURE_HIGH]' for i in range(1,5)]
+DCO=['[WEATHER.CONDITION]']+[f'[WEATHER.DAYS.{i}.CONDITION_DAY]' for i in range(1,5)]
+FLO,FHI=DLO[0],DHI[0]
+for i in range(1,5): # clamp works as min and max
+    FLO=f'clamp({FLO}, 0 - 200, ({DAYOK(i)} ? {DLO[i]} : {DLO[0]}))';FHI=f'clamp({FHI}, ({DAYOK(i)} ? {DHI[i]} : {DHI[0]}), 200)'
+def fcols(a,b,k):
+    o=''
+    for i in range(5):
+        x=76+i*25;row_=lambda t:f'round(({t} - {FLO}) * 7 / ({FHI} - {FLO} + 0.001))'
+        bar=lambda c:draw(dline(x,298,x,297.8,11,9*k,c,tr('startY',f'298 - 11 * {row_(DLO[i])}')+tr('endY',f'297.8 - 11 * {row_(DHI[i])}')))
+        body=bar(CLOUD)
+        for c,ids in SKY: body=cond([(' || '.join(f'{DCO[i]} == {n}' for n in ids),bar(c))],body)
+        o+=cond([(DAYOK(i),track(x,k)+(body if k==1 else bar(a)))])
+    return o
+forecast=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]',full('fc_ok',both('fc',fcols)+span(DLO[0],DHI[0])))],NODATA('fc_none',lambda a,b,k:''.join(track(76+i*25,k) for i in range(5))))
+# Rain: chance today and the next five days. A dry day has no lit dots.
+RP=['[WEATHER.CHANCE_OF_PRECIPITATION]']+[f'[WEATHER.DAYS.{i}.CHANCE_OF_PRECIPITATION]' for i in range(1,6)]
+def rcols(a,b,k): return ''.join(cond([(DAYOK(i),track(71+i*22,k)+cond([(f'{q} > 0',draw(dline(71+i*22,298,71+i*22,297.8,11,9*k,A0 if i==0 else a,tr('endY',f'297.8 - 11 * (clamp(round({q} * 8 / 100), 1, 8) - 1)'))))]))]) for i,q in enumerate(RP))
+rain=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.DAYS.1.IS_AVAILABLE]',full('rn_ok',both('rn',rcols)+cap(tmpl('rain %s%%',RP[0]))))],NODATA('rn_none',lambda a,b,k:''.join(track(71+i*22,k) for i in range(6))))
+# Steps: 40 dots are the daily goal. The next dot to earn is "now"; at the goal, all are lit.
+SN='floor([STEP_PERCENT] * 40 / 100)'
+def sdots(done): return both('steps_d' if done else 'steps_n',lambda a,b,k:field(70,226,8,5,16,12*k,('0','39' if done else f'{SN} - 1'),('39','0') if done else (f'{SN} + 1','39'),'39' if done else SN,a,b,a if done else A0,(12 if done else 14)*k))
+# The goal is never below 1000, so 0 means that the watch has not sent any step data yet.
+steps=cond([('[STEP_GOAL] > 0',full('st_ok',cond([('[STEP_PERCENT] >= 100',sdots(True))],sdots(False))+cap(tmpl('goal %s%%','[STEP_PERCENT]'))))],NODATA('st_none',lambda a,b,k:draw(''.join(dline(70,226+r*16,70+112.2,226+r*16,16,12*k,'#333333' if k==1 else '#1E1E1E') for r in range(5)))))
 # ---------- tap areas: the face draws these parts itself, so they need their own action. Slots bring theirs.
 WEATHER='com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity' # Pixel Watch; WFF has no weather shortcut
 def tap(name,x,y,w,h,target): return f'<PartDraw name="tap_{name}" x="{x}" y="{y}" width="{w}" height="{h}"><Launch target="{target}"/><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="#00000000"/></Rectangle></PartDraw>'
@@ -126,7 +159,7 @@ RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 
 ICONS='[UNREAD_NOTIFICATION_COUNT] > 0'
 gap=cond([(ICONS,draw('<Rectangle x="0" y="0" width="68" height="38"><Fill color="#000000"/></Rectangle>',194,418,68,38))])
 seconds=full('seconds',draw(darc(228,228,RR,60,359.5,8,'#333333'))+draw(darc(228,228,RR,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,228-RR,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6'))+gap,pre=HIDE)
-ring=full('ring',seconds+date(56)+clock(105)+lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER)))])+full('ring_rows',brow_w(211)+brow_r(244)+tap('weather',208,209,196,66,WEATHER),pre=HIDE))
+ring=full('ring',seconds+date(49)+clock(98)+grp('panel',0,4,456,456,lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER))),('forecast',full('p_forecast',forecast+ptap('forecast',WEATHER))),('rain',full('p_rain',rain+ptap('rain',WEATHER))),('steps',full('p_steps',steps))]))+full('ring_rows',brow_w(210)+brow_r(245)+tap('weather',208,208,196,68,WEATHER),pre=HIDE))
 # ---------- modules layout
 mdate=full('m_date',cond([('[WEATHER.IS_AVAILABLE]',text(78,46,300,34,25,M_,WH,'CENTER',tmpl('%s %s %s %s°','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]','[WEATHER.TEMPERATURE]')))],text(78,46,300,34,25,M_,WH,'CENTER',DATE)),pre=HIDE)+full('m_date_dim',text(78,46,300,34,25,M_,'#8A8A8A','CENTER',DATE),' alpha="0"',SHOW)
 modules=full('modules',draw('<RoundRectangle x="44" y="96" width="368" height="118" cornerRadiusX="59" cornerRadiusY="59"><Fill color="#1E1E20"/></RoundRectangle>',pre=HIDE)+mdate+clock(109)+tap('m_date',78,40,300,54,WEATHER))
@@ -168,11 +201,11 @@ def circ(t_): # 100 x 100
         return layouts(w=100,h=100,m=grp('c_s',0,0,100,100,disc+b))
     rg=draw(darc(50,50,42,20,359,7,'#4B4B4E'),0,0,100,100)+draw(darc(50,50,42,20,1,7,WH,tr('endAngle',f'1 + 18 * (clamp(round({FR[t_]} * 20), 1, 20) - 1)')),0,0,100,100)
     return layouts(w=100,h=100,m=grp('c_r',0,0,100,100,disc+rg+text(15,33,70,34,22,B_,WH,'CENTER',S(v),True,minsize=16)))
-def bottom(t_): # 248 x 54 at 104,350
+def bottom(t_): # 248 x 66 at 104,350. Modules draws in the top 54; Ring draws the gauge 18 lower, halfway between the rows and the seconds ring
     v=VAL[t_];pill=draw('<RoundRectangle x="0" y="0" width="248" height="54" cornerRadiusX="27" cornerRadiusY="27"><Fill color="#1E1E20"/></RoundRectangle>',0,0,248,54)
     if t_=='SHORT_TEXT':
         row=lambda c:cond([(f'{TI} != null',grp('b_t',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+text(142,9,92,36,22,M_,GY,'START',S(TI),True,True))),(f'{IC} != null',grp('b_i',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+img(142,15,24,GY)))],text(20,9,208,36,26,B_,c,'CENTER',S(v),True))
-        return layouts(w=248,h=54,r_=row(WH),m=grp('b_m',0,0,248,54,pill+row(WH)))
+        return layouts(w=248,h=72,r_=grp('b_r',0,8,248,54,row(WH)),m=grp('b_m',0,0,248,54,pill+row(WH)))
     n=f'(clamp(round({FR[t_]} * 10), 1, 10) - 1)'
     # The battery sends plain "84". Add the sign to a bare whole number on a 0-100 scale that is close to the
     # battery level: the two can update at different moments.
@@ -185,17 +218,17 @@ def bottom(t_): # 248 x 54 at 104,350
         lo=lambda fmt:cond([(LOW,text(x,y,w,h,z,f_,A0,al,tmpl(fmt+word,TX),True))],text(x,y,w,h,z,f_,c,al,tmpl(fmt,TX),True))
         return cond([(batt,cond([(bare,lo('%s%%'))],lo('%s')))],plain)
     def g(x,y,p,d,c,u): return draw(dline(x,y,x+9*p+.1,y,p,d,u)+dline(x,y,x+.1,y,p,d,c,tr('endX',f'{x+.1:g} + {n} * {p}')),0,0,248,54)
-    return layouts(w=248,h=54,r_=grp('g_r',0,0,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER',' low')),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START','')))
+    return layouts(w=248,h=72,r_=grp('g_r',0,18,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER',' low')),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START','')))
 box=lambda w,h,m=2:f'<BoundingRoundBox x="{m}" y="{m}" width="{w-2*m}" height="{h-2*m}" cornerRadius="10" outlinePadding="2"/>'
 ov=lambda w,h:f'<BoundingOval x="0" y="0" width="{w}" height="{h}" outlinePadding="2"/>'
 # Drawing is clipped to the bounds, so they must hold the whole shape (slot 1's disc reaches y 124).
 # The system step provider only offers SHORT_TEXT.
 slots=slot(1,'left',54,214,144,124,box(144,124,0),TXT+IMG,('HEART_RATE','SHORT_TEXT'),s1)\
- +slot(2,'bottom',104,350,248,54,'<BoundingRoundBox x="0" y="0" width="248" height="54" cornerRadius="27" outlinePadding="2"/>',['RANGED_VALUE','GOAL_PROGRESS','SHORT_TEXT'],('WATCH_BATTERY','RANGED_VALUE'),bottom)\
+ +slot(2,'bottom',104,350,248,72,'<BoundingRoundBox x="0" y="0" width="248" height="72" cornerRadius="27" outlinePadding="2"/>',['RANGED_VALUE','GOAL_PROGRESS','SHORT_TEXT'],('WATCH_BATTERY','RANGED_VALUE'),bottom)\
  +slot(3,'middle',197,230,100,100,ov(100,100),TXT+IMG,('SUNRISE_SUNSET','SHORT_TEXT'),circ)\
  +slot(4,'right',305,230,100,100,ov(100,100),['GOAL_PROGRESS','RANGED_VALUE','SHORT_TEXT']+IMG,('STEP_COUNT','SHORT_TEXT'),circ)\
- +slot(5,'lower_row',208,308,196,36,box(196,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,A0),w=196,h=36))\
- +slot(6,'upper_row',208,275,196,36,box(196,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,WH),w=196,h=36))
+ +slot(5,'lower_row',208,313,196,36,box(196,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,A0),w=196,h=36))\
+ +slot(6,'upper_row',208,278,196,36,box(196,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,196,104,WH),w=196,h=36))
 # ---------- settings
 TH=[('red','Red','#FF3B30 #4A1A17 #D6281F #FFFFFF'),('amber','Amber','#FFB020 #4A3508 #FFB020 #000000'),('green','Green','#4BE38A #123F26 #4BE38A #000000'),('blue','Blue','#5AB0FF #16324D #5AB0FF #000000'),('white','White','#F4F4F4 #4A4A4A #F4F4F4 #000000')]
 strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_panel':'Panel','layout_ring':'Ring','layout_modules':'Modules','preset_everyday':'Everyday','preset_widgets':'Widgets',

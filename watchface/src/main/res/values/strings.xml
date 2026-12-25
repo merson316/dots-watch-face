@@ -23,5 +23,8 @@
     <string name="panel_day">Day</string>
     <string name="panel_moon">Moon</string>
     <string name="panel_hours">Hours</string>
+    <string name="panel_forecast">Forecast</string>
+    <string name="panel_rain">Rain</string>
+    <string name="panel_steps">Steps</string>
     <string name="panel_complication">Complication</string>
 </resources>

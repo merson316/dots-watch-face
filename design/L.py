@@ -1,23 +1,23 @@
 import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from s import *
-S[':']='0 1 0 1 0'
+S[':']='0 1 0 1 0';BT=row(160,378,10,15)
 DIM='#8A8A8A';AT='#C4C4C4'
 def label(x,y,w,s_,z=22,c=G,wt=500,a='left'): return (x,y,w,s_,z,c,wt,a)
 def shift(ps,dx): # move path strings horizontally
     import re
     return [re.sub(r'M([\d.\-]+) ',lambda m:'M%g '%round(float(m[1])+dx,1),q) for q in ps]
-PN=['Month','Day','Moon','Hours','Complication']
+PN=['Month','Day','Moon','Hours','Forecast','Rain','Steps','Complication']
 def ringp(p,a,aod):
-    q,cap=panel('Pulse' if p=='Complication' else p,a,aod);return shift(q,-5),cap
+    q,cap=panel('Pulse' if p=='Complication' else p,a,aod);return [f'<g transform="translate(0 4)">{z}</g>' for z in shift(q,-5)],cap
 def modules_bg(): return f'<rect x="44" y="96" width="368" height="118" rx="59" fill="#1E1E20"></rect>'
 def L(k,acc='Red',aod=False,p='Month'):
     a=AC[acc];A,AD=a;date=lambda y,s_='Fri 25 Dec',z=25:(98,y,260,s_,z,DIM if aod else W,400 if aod else 500,C)
     if k=='Ring':
         q,cap=ringp(p,a,aod)
-        if aod: return [path(grid(T,72,112,13),AT,7)]+q,[date(58)]
-        s=[path(R6[39:],O,8),path(R6[:38],W,8),path([R6[38]],A,15),path(grid(T,72,112,13),W,11),path(bt[8:],AD,10),path(bt[:8],A,10)]+q
-        x=[date(58),(51,306,150,cap,24,G if p=='Complication' else W,500,C),(128,374,200,'84%',25,W,700,C)]
-        for i,(v,l) in enumerate([('7°','cloudy'),('30%','rain'),('6,482','steps'),('68','bpm')]): x+=[(208,211+i*33,94,v,27,A if l=='bpm' else W,700,R),(312,215+i*33,90,l,22,G,500,'left')]
+        if aod: return [path(grid(T,72,105,13),AT,7)]+q,[date(51)]
+        s=[path(R6[39:],O,8),path(R6[:38],W,8),path([R6[38]],A,15),path(grid(T,72,105,13),W,11),path(BT[8:],AD,10),path(BT[:8],A,10)]+q
+        x=[date(51),(51,310,150,cap,24,G if p=='Complication' else W,500,C),(128,392,200,'84%',25,W,700,C)]
+        for i,(v,l) in enumerate([('7°','cloudy'),('30%','rain'),('6,482','steps'),('68','bpm')]): x+=[(208,210+i*35,94,v,27,A if l=='bpm' else W,700,R),(312,214+i*35,90,l,22,G,500,'left')]
         return s,x
     if k=='Modules':
         if aod: return [path(grid(T,72,116,13),AT,7)],[date(50)]
@@ -56,7 +56,7 @@ def L(k,acc='Red',aod=False,p='Month'):
     for i,v in enumerate(P1):
         for q in range(8): (of if q>=v else nw if i==0 else on).append((75+i*34,276-q*11))
     s=[path(grid(T,72,82,13),W,11.5),path(of,O,8),path(on,W,9),path(nw,A,9),path(bt[8:],AD,10),path(bt[:8],A,10)]
-    x=[date(34,'Fri 25 Dec 7°'),(128,374,200,'84%',25,W,700,C),(56,313,148,'6,482<tspan fill="#A8A8A8" font-weight="500" font-size="21"> steps</tspan>',23,W,700,R),(232,313,172,'68<tspan fill="#A8A8A8" font-weight="500" font-size="21"> bpm</tspan>',23,A,700,'left')]
+    x=[date(34,'Fri 25 Dec 7°'),(128,392,200,'84%',25,W,700,C),(56,313,148,'6,482<tspan fill="#A8A8A8" font-weight="500" font-size="21"> steps</tspan>',23,W,700,R),(232,313,172,'68<tspan fill="#A8A8A8" font-weight="500" font-size="21"> bpm</tspan>',23,A,700,'left')]
     for i in range(0,10,3): x.append((50+i*34,284,50,str(11+i),20,G,500,C))
     return s,x
 LS=['Ring','Modules','Matrix','Giant','Hourly']
