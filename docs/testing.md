@@ -16,5 +16,5 @@
 If the face does not appear, or something looks wrong, this log helps:
 
 ```
-adb logcat -d | grep -iE "watchface|dwf|com.dots"
+adb logcat -d | grep -iE "watchface|dwf|merson316.dots"
 ```

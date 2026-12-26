@@ -10,7 +10,7 @@ It is XML and images only, with no app code. All five layouts are built: Ring, M
 
    ```
    adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
-   adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId com.dots.watchface
+   adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId io.github.merson316.dots
    ```
 3. Work through `docs/testing.md`. Take a screenshot of each layout, awake and always-on.
 4. Report results, and fix what fails first.

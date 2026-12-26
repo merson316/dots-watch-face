@@ -4,11 +4,11 @@ plugins {
 
 android {
     enableKotlin = false
-    namespace = "com.dots.watchface"
+    namespace = "io.github.merson316.dots"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.dots.watchface"
+        applicationId = "io.github.merson316.dots"
         // Watch Face Format 5 needs Wear OS 7 (API 37).
         minSdk = 37
         targetSdk = 37
