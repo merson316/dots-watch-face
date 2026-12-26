@@ -37,7 +37,7 @@ Fixed after that test, and confirmed on the emulator:
 - The system step provider only offers SHORT_TEXT, so slot 4 starts with that type and has no ring. The ring still draws for apps that send GOAL_PROGRESS or RANGED_VALUE.
 - A slot clips its drawing to its bounds. The bounds of slot 1 now hold the whole disc.
 
-Tap areas (`tap` in `wff.py`): the face draws the weather rows and panels itself, so each has its own `Launch`.
+Tap areas (`tap` in `face/kit.py`): the face draws the weather rows and panels itself, so each has its own `Launch`.
 Weather rows, Hours, Moon and the Modules date line open the Pixel weather app by its component name, because WFF has no weather shortcut.
 Month and Day use the `CALENDAR` shortcut. Steps opens the health app's Today screen, also by component name (read from a Pixel Watch 5). The emulator has neither app: the log showed the right targets. When testing taps, wake the
 screen first, and note that HOME or BACK on the face opens the launcher.
@@ -88,7 +88,7 @@ The watch supplies `[STEP_PERCENT]` (confirmed). The emulator gives 0 for all st
   When it is wet now, it says when that stops ("dry 2h"). With no rain or snow near, the chance row turns into "7 UV" from UV 6, or today's high at 0%.
   Today's high also takes its place when it is wet now and for the next five hours, because a chance says nothing then.
 - Ring's panel (centred on x = 128) and rows (203 to 389) line up with the edges of the time. The watch has sent steps as "6482" and, after
-  the December update, with a space ("6 482"). `SV` in `wff.py` leaves out a comma or space.
+  the December update, with a space ("6 482"). `SV` in `face/slots.py` leaves out a comma or space.
 - A Pixel Watch sends steps and heart rate with an icon and no title (the emulator sends titles). A face can't see which app fills a slot, so the setting
   Row labels decides: Words writes "steps" and "bpm" next to any app that sends no title, Icons shows the app's icon.
 - The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.
@@ -114,13 +114,13 @@ WFF allows eight per face in total, and each has one fixed position, so layouts 
 Weather, rain and the hourly chart are drawn by the face, because there is no default weather provider.
 
 Matrix, Giant and Hourly differ from the first mock-ups in `L.py`:
-- Matrix: all dots sit on a grid at 8 + 10 n. Text sits in holes in the background image (`mhole`). A weather line was added below the time. The second is a dot of the grid that goes round the edge (`mx_sec`).
+- Matrix: all dots sit on a grid at 8 + 10 n. Text sits in holes in the background image (`mhole` in `face/images.py`). A weather line was added below the time. The second is a dot of the grid that goes round the edge (`mx_sec`).
 - Giant: draws its battery itself, because slot 2 would cover the minutes. Rows as in Ring, with the label under the value.
 - Hourly: now and eight hours, the most that the watch supplies (the mock-up had ten). Coloured by weather, like Forecast, but clear hours after dark are pale blue.
 
 ## Changing the face
 
-`watchface.xml` and the images are generated. Edit `design/wff.py`, not the XML, or the next run overwrites your change.
+`watchface.xml` and the images are generated. Edit the generator (`design/wff.py` and `design/face/`), not the XML, or the next run overwrites your change.
 
 ```
 cd design
@@ -130,12 +130,16 @@ python3 draw_layouts.py        # layouts.png
 python3 draw_edge_cases.py     # edge_cases.png
 ```
 
-- `wff.py`: the generator. `L.py`: first mock-ups. `wff.py` still imports the digits, the moon and `path` from it.
+- `wff.py`: the generator. It joins the parts in `face/` and writes the files. Keep its import order: it numbers the conditions in the XML.
+- `face/`: `ring`, `modules`, `matrix`, `giant` and `hourly` are the layouts. `panels` is Ring's panels, `weather` the weather words and rows,
+  `slots` the complications, `settings` the options and strings, `images` the dot fonts, `kit` the shared XML helpers.
+- A change that should not alter the face: run `wff.py`, then `git status` must show nothing changed under `watchface/`.
+- `L.py`: first mock-ups. `face/` still imports the digits, the moon, `path` and the panel names from it.
 - `s.py`, `d.py`, `g.py`: dot fonts and helpers inherited from the mock-ups.
 - `draw_new.py`: Matrix, Giant and Hourly with edge cases (new_layouts.png).
 - The icons and the preview are drawn by `sim.py` at the end of `wff.py`.
 - `draw_watch_icons.py`: preview with the Pixel Watch's own icons.
-- `check_fresh.py`: used by `check.sh`. Fails when `wff.py` was changed but not run.
+- `check_fresh.py`: used by `check.sh`. Fails when the generator was changed but not run.
 - `sim.py`: approximate renderer. It uses the fonts in `design/fonts`, not the system's. Google's renderer wins any disagreement.
 
 Performance, measured on the emulator on 2026-12-26 (renderer CPU, ms per second, awake):
@@ -149,5 +153,5 @@ The README pictures in `docs/images` are emulator screenshots of builds with fix
 
 XML gotchas already hit:
 - Whitespace inside `Font`, `Upper` or `Lower` becomes visible text. The generator strips it.
-- In a `Condition` with several cases, the renderer showed the default when an earlier case stopped being true, even if a later case was true. Nest them instead: `cond` in `wff.py` does it for you.
+- In a `Condition` with several cases, the renderer showed the default when an earlier case stopped being true, even if a later case was true. Nest them instead: `cond` in `face/kit.py` does it for you.
 - `ListConfiguration` can't sit directly inside `Complication` or `ListOption`. Wrap it in a `Group`.

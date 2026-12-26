@@ -87,7 +87,7 @@ If `adb` says "more than one device", add `-s WATCH_IP:CONNECT_PORT` after `adb`
 
 ## Change it
 
-The XML and images are generated. Edit `design/wff.py`, not `watchface.xml`, then run:
+The XML and images are generated. Edit `design/wff.py` or the parts in `design/face/`, not `watchface.xml`, then run:
 
 ```
 python3 -m venv .venv
