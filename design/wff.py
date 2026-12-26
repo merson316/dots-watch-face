@@ -1,7 +1,7 @@
-"""Generates the Dots watch face project (Ring + Modules)."""
+"""Generates the Dots watch face project: Ring, Modules, Matrix, Giant and Hourly."""
 import sys,os,math,io,shutil,re
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
-from L import D as DG,path,moon,mini,PN
+from L import D as DG,path,moon,PN
 import cairosvg
 ROOT=os.path.dirname(HERE);RES=ROOT+'/watchface/src/main/res'
 for d in('drawable-nodpi','font','raw','values','xml'): os.makedirs(f'{RES}/{d}',exist_ok=True)
@@ -27,6 +27,24 @@ def bfont(name,chars,p,h,d,col):
 bfont('time','0123456789:',13,92,11,'#F4F4F4')
 bfont('time_dim','0123456789:',13,92,7,'#C4C4C4')
 bfont('big',''.join(G),12,84,10.5,'#FFFFFF')
+# 3 x 5 letters for Matrix, on its grid of 10 px, and at half size
+G5={k:v.split() for k,v in {'0':'111 101 101 101 111','1':'010 110 010 010 111','2':'111 001 111 100 111','3':'111 001 111 001 111','4':'101 101 111 001 001','5':'111 100 111 001 111','6':'111 100 111 101 111','7':'111 001 001 010 010','8':'111 101 111 101 111','9':'111 101 111 001 111',
+ ':':'0 1 0 1 0','.':'0 0 0 0 1',',':'00 00 00 01 10','-':'000 000 111 000 000','%':'101 001 010 100 101','°':'11 11 00 00 00','/':'001 001 010 100 100','+':'000 010 111 010 000',
+ 'A':'010 101 111 101 101','B':'110 101 110 101 110','C':'011 100 100 100 011','D':'110 101 101 101 110','E':'111 100 110 100 111','F':'111 100 110 100 100','G':'011 100 101 101 011','H':'101 101 111 101 101','I':'111 010 010 010 111','J':'001 001 001 101 010','K':'101 101 110 101 101','L':'100 100 100 100 111','M':'101 111 111 101 101','N':'110 101 101 101 101','O':'010 101 101 101 010','P':'110 101 110 100 100','Q':'010 101 101 110 011','R':'110 101 110 101 101','S':'011 100 010 001 110','T':'111 010 010 010 010','U':'101 101 101 101 111','V':'101 101 101 101 010','W':'101 101 111 111 101','X':'101 101 010 101 101','Y':'101 101 010 010 010','Z':'111 001 010 100 111'}.items()}
+def bfont5(name,chars,p,d,col):
+    s=f'    <BitmapFont name="{name}">\n';h=6*p
+    for ch in chars:
+        g=G5[ch];w=(len(g[0])+1)*p;n=f'{name}_{RN.get(ch,ch.lower())}'
+        png(n,w,h,path([(p+c*p,p+q*p) for q,l in enumerate(g) for c,b in enumerate(l) if b=='1'],col,d))
+        s+=f'      <Character name="{ch}" resource="{n}" width="{w}" height="{h}"/>\n'
+    fonts.append(s+'    </BitmapFont>\n')
+DAYCH='0123456789'+''.join(sorted(set('MONTUEWEDTHUFRISATSUN')))
+bfont5('mid',''.join(G5),10,8.5,'#F4F4F4');bfont5('mid_dim',DAYCH,10,5,'#8A8A8A');bfont5('half',''.join(G5),5,4.6,'#F4F4F4')
+bfont('mtime','0123456789:',10,80,9,'#FFFFFF');bfont('mtime_dim','0123456789:',10,80,6.5,'#C4C4C4')
+bfont('giant','0123456789',21,148,18,'#F4F4F4');bfont('giant_dim','0123456789',21,148,10,'#C4C4C4')
+# Matrix's unlit dots, left out where text or half-size dots go
+def mhole(x,y): return (200<y<236 and abs(x-228)<95) or (292<y<324 and any(abs(x-m)<54 for m in(128,247,355))) or (244<y<292 and any(abs(x-m)<54 for m in(247,355)))
+png('matrix_bg',456,456,path([(8+c*10,8+q*10) for c in range(45) for q in range(45) if math.hypot(c*10-220,q*10-220)<221 and not mhole(8+c*10,8+q*10)],'#222222',6.5))
 for nm,on,of,d in(('moon','#F4F4F4','#4A4A4A',9.5),('moon_dim','#8A8A8A','#2C2C2C',5.9)):
     s=f'    <BitmapFont name="{nm}">\n'
     for i in range(29):
@@ -126,6 +144,10 @@ DCO=['[WEATHER.CONDITION]']+[f'[WEATHER.DAYS.{i}.CONDITION_DAY]' for i in range(
 FLO,FHI=DLO[0],DHI[0]
 for i in range(1,5): # clamp works as min and max
     FLO=f'clamp({FLO}, 0 - 200, ({DAYOK(i)} ? {DLO[i]} : {DLO[0]}))';FHI=f'clamp({FHI}, ({DAYOK(i)} ? {DHI[i]} : {DHI[0]}), 200)'
+def sky(v,bar,dim=lambda c:c): # one bar in the colour of the weather
+    body=bar(dim(CLOUD))
+    for c,ids in SKY: body=cond([(' || '.join(f'{v} == {n}' for n in ids),bar(dim(c)))],body)
+    return body
 def fcols(a,b,k):
     o=''
     for i in range(5):
@@ -133,8 +155,7 @@ def fcols(a,b,k):
         bar=lambda c:draw(dline(x,298,x,297.8,11,9*k,c,tr('startY',f'298 - 11 * {row_(DLO[i])}')+tr('endY',f'297.8 - 11 * {row_(DHI[i])}')))
         body=bar(CLOUD)
         dim=lambda c:c if k==1 else '#'+''.join(f'{int(int(c[j:j+2],16)*.6):02X}' for j in(1,3,5))
-        body=bar(dim(CLOUD))
-        for c,ids in SKY: c=dim(c);body=cond([(' || '.join(f'{DCO[i]} == {n}' for n in ids),bar(c))],body)
+        body=sky(DCO[i],bar,dim)
         o+=cond([(DAYOK(i),track(x,k)+body)])
     return o
 # A letter for each day: today in the accent colour
@@ -168,9 +189,10 @@ WEATHER='com.google.android.apps.weather/com.google.android.wearable.weather.pix
 def tap(name,x,y,w,h,target): return f'<PartDraw name="tap_{name}" x="{x}" y="{y}" width="{w}" height="{h}"><Launch target="{target}"/><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="#00000000"/></Rectangle></PartDraw>'
 def ptap(name,target): return tap(name,54,206,144,130,target)
 # ---------- ring layout
-def brow(y,val,lab,ok,none): # built-in row
-    def r_(v,l,c): return full('row',text(203,y-2,84,36,27,B_,c,'END',v,True)+text(297,y-2,92,36,22,M_,GY,'START',l,True))
-    return cond([(ok,r_(tmpl('%s',val),tmpl('%s',lab),WH))],r_('--',none,GY))
+def ringrow(y,v,l,c): return full('row',text(203,y-2,84,36,27,B_,c,'END',v,True)+text(297,y-2,92,36,22,M_,GY,'START',l,True))
+def stackrow(y,v,l,c): return full('row',text(324,y,100,36,27,B_,c,'START',v,True)+text(324,y+31,100,28,21,M_,GY,'START',l,True)) # Giant
+def brow(y,val,lab,ok,none,place=ringrow): # built-in row
+    return cond([(ok,place(y,tmpl('%s',val),tmpl('%s',lab),WH))],place(y,'--',none,GY))
 WX=pick('[WEATHER.CONDITION]',['weather','clear','cloudy','fog','rain','snow','rain','snow','sunny','storm','sleet','snow','rain','mist','cloudy','windy'])
 # When it is dry now, the word tells when rain or snow starts, up to five hours ahead.
 SOON=WX
@@ -185,13 +207,13 @@ SOON=f'{WETNOW} ? ({STOP}) : ({SOON})'
 # The row above then names the rain or snow, so the chance row does not repeat it.
 LATER=f'!{WETNOW} && ('+' || '.join(f'([WEATHER.HOURS.{i}.IS_AVAILABLE] && {among(f"[WEATHER.HOURS.{i}.CONDITION]",SNOWS+RAINS)})' for i in range(1,6))+')'
 CHANCE=f'({LATER}) ? "chance" : ({WET})'
-def brow_w(y): return brow(y,'[WEATHER.TEMPERATURE]',SOON,'[WEATHER.IS_AVAILABLE]','weather').replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
-def brow_p(y): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',CHANCE,'[WEATHER.IS_AVAILABLE]','rain').replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
+def brow_w(y,place=ringrow): return brow(y,'[WEATHER.TEMPERATURE]',SOON,'[WEATHER.IS_AVAILABLE]','weather',place).replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
+def brow_p(y,place=ringrow): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',CHANCE,'[WEATHER.IS_AVAILABLE]','rain',place).replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
 # When no rain or snow is near, the row shows something more useful: a high UV index, or today's high if the chance is 0%.
-def brow_r(y):
+def brow_r(y,place=ringrow):
     dry=f'[WEATHER.IS_AVAILABLE] && !{WETNOW} && !({LATER})'
-    one=lambda fmt,v,l:brow(y,v,l,'[WEATHER.IS_AVAILABLE]','rain').replace(f'<Template>%s<Parameter expression="{v}"/>',f'<Template>{fmt}<Parameter expression="{v}"/>')
-    return cond([(f'{dry} && [WEATHER.UV_INDEX] >= 6',one('%s','[WEATHER.UV_INDEX]','"UV"'))],cond([(f'{dry} && [WEATHER.CHANCE_OF_PRECIPITATION] == 0',one('%s°','[WEATHER.DAY_TEMPERATURE_HIGH]','"high"'))],brow_p(y)))
+    one=lambda fmt,v,l:brow(y,v,l,'[WEATHER.IS_AVAILABLE]','rain',place).replace(f'<Template>%s<Parameter expression="{v}"/>',f'<Template>{fmt}<Parameter expression="{v}"/>')
+    return cond([(f'{dry} && [WEATHER.UV_INDEX] >= 6',one('%s','[WEATHER.UV_INDEX]','"UV"'))],cond([(f'{dry} && [WEATHER.CHANCE_OF_PRECIPITATION] == 0',one('%s°','[WEATHER.DAY_TEMPERATURE_HIGH]','"high"'))],brow_p(y,place)))
 RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 3 px from the edge of the screen
 # A Pixel Watch shows unread notifications as a small bar below the ring at 6 o'clock. The ring opens there (seconds 29 to 31)
 # to point at it. Do Not Disturb and airplane mode cover the dot at 12 o'clock: a face can't detect those, so the ring stays whole there.
@@ -200,8 +222,49 @@ gap=cond([(ICONS,draw('<Rectangle x="0" y="0" width="68" height="38"><Fill color
 seconds=full('seconds',draw(darc(228,228,RR,60,359.5,8,'#333333'))+draw(darc(228,228,RR,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,228-RR,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6'))+gap,pre=HIDE)
 ring=full('ring',seconds+date(49)+clock(98)+grp('panel',0,4,456,456,lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER))),('forecast',full('p_forecast',forecast+ptap('forecast',WEATHER))),('rain',full('p_rain',rain+ptap('rain',WEATHER))),('steps',full('p_steps',steps))]))+full('ring_rows',brow_w(210)+brow_r(245)+tap('weather',203,208,186,68,WEATHER),pre=HIDE))
 # ---------- modules layout
-mdate=full('m_date',cond([('[WEATHER.IS_AVAILABLE]',text(78,46,300,34,25,M_,WH,'CENTER',tmpl('%s %s %s %s°','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]','[WEATHER.TEMPERATURE]')))],text(78,46,300,34,25,M_,WH,'CENTER',DATE)),pre=HIDE)+full('m_date_dim',text(78,46,300,34,25,M_,'#8A8A8A','CENTER',DATE),' alpha="0"',SHOW)
+def dateline(n,y): # date and temperature
+    b=lambda body,c=WH:text(78,y,300,34,25,M_,c,'CENTER',body)
+    return full(n,cond([('[WEATHER.IS_AVAILABLE]',b(tmpl('%s %s %s %s°','[DAY_OF_WEEK_S]','[DAY]','[MONTH_S]','[WEATHER.TEMPERATURE]')))],b(DATE)),pre=HIDE)+full(n+'_dim',b(DATE,'#8A8A8A'),' alpha="0"',SHOW)
+mdate=dateline('m_date',46)
 modules=full('modules',draw('<RoundRectangle x="44" y="96" width="368" height="118" cornerRadiusX="59" cornerRadiusY="59"><Fill color="#1E1E20"/></RoundRectangle>',pre=HIDE)+mdate+clock(109)+tap('m_date',78,40,300,54,WEATHER))
+def awake(f): return f('',HIDE,'')+f('_dim',SHOW,' alpha="0"') # a normal and an always-on version
+# ---------- matrix layout: everything sits on one grid, with dots at 8 + 10 n
+def mx_date(v,pre,at): # three letters, a gap and one or two digits, centred on the grid
+    day,num=tmpl('%s','[DAY_OF_WEEK_S]'),tmpl('%s','[DAY]');tint='' if v else '#B4B4B4'
+    two=btext(118,38,120,60,60,'mid'+v,day,tint,True)+btext(258,38,80,60,60,'mid'+v,num,tint)
+    one=btext(138,38,120,60,60,'mid'+v,day,tint,True)+btext(278,38,40,60,60,'mid'+v,num,tint)
+    return full('mx_date'+v,cond([('[DAY] >= 10',two)],one),at,pre)
+def mx_time(v,pre,at):
+    c=lambda fmt,hf:f'<DigitalClock x="95" y="108" width="266" height="80"><TimeText x="0" y="0" width="266" height="80" format="{fmt}" hourFormat="{hf}" align="CENTER"><BitmapFont family="mtime{v}" size="80"/></TimeText></DigitalClock>'
+    return full('mx_time'+v,cond([('[IS_24_HOUR_MODE]',c('hh:mm','24'))],c('h:mm','12')),at,pre)
+matrix=full('matrix',full('mx_bg','<PartImage x="0" y="0" width="456" height="456"><Image resource="matrix_bg"/></PartImage>',pre=HIDE)+awake(mx_date)+awake(mx_time)+full('mx_w',cond([('[WEATHER.IS_AVAILABLE]',text(134,200,188,36,24,M_,WH,'CENTER',tmpl('%s° %s','[WEATHER.TEMPERATURE]',SOON),True))],text(134,200,188,36,24,M_,GY,'CENTER','no weather'))+tap('mx_w',134,196,188,42,WEATHER),pre=HIDE)+tap('mx_date',108,40,240,60,'CALENDAR'))
+# ---------- giant layout: hours above minutes, minutes in the accent colour
+def giant_t(v,pre,at):
+    dg=lambda x,y,w,src,tint='':btext(x,y,w,148,148,'giant'+v,tmpl('%s',src),tint)
+    hrs_=cond([('[IS_24_HOUR_MODE]',dg(60,65,254,'[HOUR_0_23_Z]'))],cond([('[HOUR_1_12] >= 10',dg(60,65,254,'[HOUR_1_12]'))],dg(186,65,128,'[HOUR_1_12]')))
+    return full('g_time'+v,hrs_+dg(60,233,254,'[MINUTE_Z]',A0),at,pre)
+GLOW='[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]'
+def ggauge(c): # the face draws this battery itself: slot 2 would cover the minutes
+    n='(clamp(round([BATTERY_PERCENT] / 10), 1, 10) - 1)'
+    return draw(dline(149,412,257.1,412,12,9,'#4B4B4E')+dline(149,412,149.1,412,12,9,c,tr('endX',f'149.1 + {n} * 12')))+text(271,395,70,34,23,B_,c,'START',tmpl('%s%%','[BATTERY_PERCENT]'))
+giant=full('giant',date(28)+awake(giant_t)+full('g_rows',brow_w(92,stackrow)+brow_r(314,stackrow)+cond([(GLOW,ggauge(A0))],ggauge(WH))+tap('g_w',318,90,110,64,WEATHER)+tap('g_r',318,334,100,44,WEATHER)+tap('g_date',128,30,200,34,'CALENDAR')+tap('g_batt',140,392,190,42,'BATTERY_STATUS'),pre=HIDE))
+# ---------- hourly layout: now and the next eight hours, the most that the watch supplies. Hours that are missing are left out.
+HOK=lambda i:'[WEATHER.IS_AVAILABLE]' if i==0 else f'[WEATHER.HOURS.{i}.IS_AVAILABLE]'
+HT=['[WEATHER.TEMPERATURE]']+[f'[WEATHER.HOURS.{i}.TEMPERATURE]' for i in range(1,9)]
+HC=['[WEATHER.CONDITION]']+[f'[WEATHER.HOURS.{i}.CONDITION]' for i in range(1,9)]
+QLO=QHI=HT[0]
+for i in range(1,9): QLO=f'clamp({QLO}, 0 - 200, ({HOK(i)} ? {HT[i]} : {HT[0]}))';QHI=f'clamp({QHI}, ({HOK(i)} ? {HT[i]} : {HT[0]}), 200)'
+def htrack(x,k): return draw(dline(x,276,x,276-77.2,11,8*k,'#333333' if k==1 else '#1E1E1E'))
+def hchart(a,b,k):
+    o='';dim=lambda c:c if k==1 else '#'+''.join(f'{int(int(c[j:j+2],16)*.6):02X}' for j in(1,3,5))
+    for i in range(9):
+        x=84+i*36;bar=lambda c:draw(dline(x,276,x,275.8,11,9*k,c,tr('endY',f'275.8 - 11 * (1 + round(({HT[i]} - {QLO}) * 6 / ({QHI} - {QLO} + 0.001)))')))
+        o+=cond([(HOK(i),htrack(x,k)+sky(HC[i],bar,dim))])
+    return o
+HL=lambda i:f'round([IS_24_HOUR_MODE] ? ([HOUR_0_23] + {i}) % 24 : ([HOUR_0_23] + {i+11}) % 12 + 1)'
+hlabels=full('h_lab',''.join(cond([(HOK(i),text(66+i*36,283,36,28,20,M_,A0 if i==0 else GY,'CENTER',tmpl('%s',HL(i))))]) for i in range(9)),pre=HIDE)
+chart=cond([('[WEATHER.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_AVAILABLE]',full('h_ok',both('h_chart',hchart)+hlabels))],full('h_none',both('h_empty',lambda a,b,k:''.join(htrack(84+i*36,k) for i in range(9)))+text(128,283,200,30,22,M_,GY,'CENTER','no weather data',pre=HIDE)))
+hourly=full('hourly',dateline('h_date',30)+clock(75)+chart+tap('h_date',98,28,260,38,'CALENDAR')+tap('h_chart',62,190,332,120,WEATHER))
 # ---------- complications
 TX,TI,IC='[COMPLICATION.TEXT]','[COMPLICATION.TITLE]','[COMPLICATION.MONOCHROMATIC_IMAGE]'
 VAL={'SHORT_TEXT':TX,'RANGED_VALUE':f'{TX} != null ? {TX} : round([COMPLICATION.RANGED_VALUE_VALUE])','GOAL_PROGRESS':f'{TX} != null ? {TX} : round([COMPLICATION.GOAL_PROGRESS_VALUE])'}
@@ -214,44 +277,58 @@ S=lambda e:tmpl('%s',e)
 # five digits, or six characters with a separator. "6,482" also has five, so the second character must not be a separator.
 SEP2=' || '.join(f'subText({TX}, 1, 2) == "{c}"' for c in ',. ')
 GOAL=f'([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100) || ([STEP_GOAL] <= 0 && (textLength({TX}) >= 6 || (textLength({TX}) == 5 && !({SEP2}))))'
-def crow(t_,w,split,col,word,hit=None): # value + label row, h 36
+def crow(t_,w,split,col,word,hit=None,zv=27,zl=22): # value + label row, h 36
     v=VAL[t_]
-    row_=lambda n,lab,c=col:grp(n,0,0,w,36,text(0,0,split-10,36,27,B_,c,'END',S(v),True)+lab)
-    words=lambda n,b,c=col:row_(n,text(split,0,w-split,36,22,M_,GY,'START',b,True,True),c)
+    row_=lambda n,lab,c=col:grp(n,0,0,w,36,text(0,0,split-10,36,zv,B_,c,'END',S(v),True)+lab)
+    words=lambda n,b,c=col:row_(n,text(split,0,w-split,36,zl,M_,GY,'START',b,True,True),c)
     named=cond([(hit,words('vg',word,A0))],words('vw',word)) if hit else words('vw',word)
     # A Pixel Watch sends steps and heart rate with an icon and no title. The face can't see which app fills a slot, so "Row labels" decides.
     icon_=grp('labels',0,0,w,36,lst('labels',[('words',grp('named',0,0,w,36,named)),('icons',row_('vi',img(split,7,22,GY)))]))
-    return cond([(f'{TI} != null',words('vt',S(TI)))],cond([(f'{IC} != null',icon_)],text(6,0,w-6,36,27,B_,col,'START',S(v),True)))
+    return cond([(f'{TI} != null',words('vt',S(TI)))],cond([(f'{IC} != null',icon_)],text(6,0,w-6,36,zv,B_,col,'START',S(v),True)))
+def label(x,y,w,h,z,al,word,s=24): # title, else the word for the default app, else the app's icon
+    ix=x if al=='START' else x+(w-s)//2;im=img(ix,y+2,s,GY);t=lambda b:text(x,y,w,h,z,M_,GY,al,b,True,True)
+    named=grp('labels',0,0,x+w,y+h,lst('labels',[('words',t(word)),('icons',im)])) if word else im
+    return cond([(f'{TI} != null',t(S(TI)))],cond([(f'{IC} != null',named)]))
+def hitcol(hit,f,c): return cond([(hit,f(A0))],f(c)) if hit else f(c)
+def goal_(t_): return GOAL if t_=='SHORT_TEXT' else '[STEP_GOAL] > 0 && [STEP_PERCENT] >= 100'
+def stack(t_,w,h,x,y,word,hit=None): # Giant: value above label
+    return grp('stack',0,0,w,h,hitcol(hit,lambda c:text(x,y,w-x,36,27,B_,c,'START',S(VAL[t_]),True),WH)+label(x,y+31,w-x,27,21,'START',word))
+def mdots(t_,w,h,cx,y,fam,most,size,word,col,ly,hit=None): # Matrix: value in dots, or in letters when it is too long, above a label
+    v=VAL[t_];n=v if t_=='SHORT_TEXT' else f'({v})';bw=2*min(cx,w-cx)
+    val=lambda c:cond([(f'textLength({n}) <= {most}',btext(cx-bw//2,y,bw,size,size,fam,S(v),c,True))],text(cx-bw//2,y+(size-36)//2,bw,36,26,B_,c,'CENTER',S(v),True,minsize=16))
+    return grp('mdots',0,0,w,h,hitcol(hit,val,col)+label(cx-50,ly,100,28,20,'CENTER',word))
 def slot(i,name,x,y,w,h,bound,types,dflt,bodies):
     dp=f'<DefaultProviderPolicy defaultSystemProvider="{dflt[0]}" defaultSystemProviderType="{dflt[1]}"/>'
     return f'<ComplicationSlot slotId="{i}" name="{name}" displayName="slot_{name}" x="{x}" y="{y}" width="{w}" height="{h}" supportedTypes="{" ".join(types)} EMPTY">{dp}{bound}{HIDE}'+''.join(f'<Complication type="{t_}">{bodies(t_)}</Complication>' for t_ in types)+'</ComplicationSlot>'
 TXT=['SHORT_TEXT','RANGED_VALUE','GOAL_PROGRESS'];IMG=['MONOCHROMATIC_IMAGE','SMALL_IMAGE']
 def imgbody(t_,x,y,s,tint): return img(x,y,s,tint) if t_=='MONOCHROMATIC_IMAGE' else img(x,y,s,'','[COMPLICATION.SMALL_IMAGE]')
-def layouts(r_=None,m=None,w=144,h=124): return grp('by_layout',0,0,w,h,lst('layout',[(k,b) for k,b in(('ring',r_),('modules',m)) if b]))
+def layouts(r_=None,m=None,w=144,h=124,**more): return grp('by_layout',0,0,w,h,lst('layout',[(k,b) for k,b in(('ring',r_),('modules',m),*more.items()) if b]))
 def s1(t_): # 144 x 124, centre x 72
     disc=draw(oval(72,66,58,A2),0,0,144,124)
     if t_ in IMG:
-        return layouts(grp('if_panel',0,0,144,124,lst('panel',[('complication',grp('big_i',0,0,144,124,imgbody(t_,42,20,60,A0)))])),grp('disc',0,0,144,124,disc+imgbody(t_,46,40,52,A3)))
+        return layouts(grp('if_panel',0,0,144,124,lst('panel',[('complication',grp('big_i',0,0,144,124,imgbody(t_,42,20,60,A0)))])),grp('disc',0,0,144,124,disc+imgbody(t_,46,40,52,A3)),matrix=grp('mx_i',0,0,144,124,imgbody(t_,50,30,48,A0)))
     v=VAL[t_]
     ln=lambda n:f'textLength({v if t_=="SHORT_TEXT" else "("+v+")"}) <= {n}'
     num=cond([(ln(2),btext(0,0,144,84,84,'big',S(v),A0,True)),(ln(3),btext(0,14,144,56,56,'big',S(v),A0,True)),(ln(5),btext(0,24,144,32,32,'big',S(v),A0,True))],text(4,18,136,48,36,B_,A0,'CENTER',S(v),True))
     lab=cond([(f'{TI} != null',text(0,88,144,34,24,M_,GY,'CENTER',S(TI),True,True)),(f'{IC} != null',img(58,94,26,GY))])
     mod=cond([(f'{IC} != null',grp('d_i',0,0,144,124,img(56,20,32,A3)+text(22,58,100,42,32,B_,A3,'CENTER',S(v),True))),(f'{TI} != null',grp('d_t',0,0,144,124,text(22,28,100,42,32,B_,A3,'CENTER',S(v),True)+text(26,70,92,28,20,M_,A3,'CENTER',S(TI),True,True)))],text(18,44,108,44,32,B_,A3,'CENTER',S(v),True))
-    return layouts(grp('if_panel',0,0,144,124,lst('panel',[('complication',grp('big_n',0,5,144,119,num+lab))])),grp('disc',0,0,144,124,disc+mod))
-def circ(t_): # 100 x 100
+    return layouts(grp('if_panel',0,0,144,124,lst('panel',[('complication',grp('big_n',0,5,144,119,num+lab))])),grp('disc',0,0,144,124,disc+mod),matrix=mdots(t_,144,124,74,24,'mid',3,60,'bpm',A0,82))
+def circ(t_,word=None): # 100 x 100
+    side=dict(giant=stack(t_,100,100,19,10,word,goal_(t_) if t_ in TXT else None)) if word and t_ in TXT else dict(giant=imgbody(t_,19,18,40,WH)) if word else {}
+    side['matrix']=grp('mx_ci',0,0,100,100,imgbody(t_,30,18,40,WH)) if t_ in IMG else mdots(t_,100,100,50,23,'half',5,30,word,WH,66,goal_(t_) if word else None)
     disc=draw(oval(50,50,50,'#1E1E20'),0,0,100,100)
-    if t_ in IMG: return layouts(w=100,h=100,m=grp('c_i',0,0,100,100,disc+imgbody(t_,26,26,48,WH)))
+    if t_ in IMG: return layouts(w=100,h=100,m=grp('c_i',0,0,100,100,disc+imgbody(t_,26,26,48,WH)),**side)
     v=VAL[t_]
     if t_=='SHORT_TEXT':
         b=cond([(f'{TI} != null',grp('c_t',0,0,100,100,text(6,18,88,36,26,B_,WH,'CENTER',S(v),True,minsize=16)+text(10,50,80,28,20,M_,'#B4B4B8','CENTER',S(TI),True,True,16))),(f'{IC} != null',grp('c_ic',0,0,100,100,img(37,16,26,'#B4B4B8')+text(6,42,88,38,26,B_,WH,'CENTER',S(v),True,minsize=16)))],text(6,31,88,38,26,B_,WH,'CENTER',S(v),True,minsize=16))
-        return layouts(w=100,h=100,m=grp('c_s',0,0,100,100,disc+b))
+        return layouts(w=100,h=100,m=grp('c_s',0,0,100,100,disc+b),**side)
     rg=draw(darc(50,50,42,20,359,7,'#4B4B4E'),0,0,100,100)+draw(darc(50,50,42,20,1,7,WH,tr('endAngle',f'1 + 18 * (clamp(round({FR[t_]} * 20), 1, 20) - 1)')),0,0,100,100)
-    return layouts(w=100,h=100,m=grp('c_r',0,0,100,100,disc+rg+text(15,33,70,34,22,B_,WH,'CENTER',S(v),True,minsize=16)))
+    return layouts(w=100,h=100,m=grp('c_r',0,0,100,100,disc+rg+text(15,33,70,34,22,B_,WH,'CENTER',S(v),True,minsize=16)),**side)
 def bottom(t_): # 248 x 66 at 104,350. Modules draws in the top 54; Ring draws the gauge 18 lower, halfway between the rows and the seconds ring
     v=VAL[t_];pill=draw('<RoundRectangle x="0" y="0" width="248" height="54" cornerRadiusX="27" cornerRadiusY="27"><Fill color="#1E1E20"/></RoundRectangle>',0,0,248,54)
     if t_=='SHORT_TEXT':
         row=lambda c:cond([(f'{TI} != null',grp('b_t',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+text(142,9,92,36,22,M_,GY,'START',S(TI),True,True))),(f'{IC} != null',grp('b_i',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+img(142,15,24,GY)))],text(20,9,208,36,26,B_,c,'CENTER',S(v),True))
-        return layouts(w=248,h=72,r_=grp('b_r',0,8,248,54,row(WH)),m=grp('b_m',0,0,248,54,pill+row(WH)))
+        return layouts(w=248,h=72,hourly=grp('b_h',0,8,248,54,row(WH)),matrix=grp('b_x',0,8,248,54,row(WH)),r_=grp('b_r',0,8,248,54,row(WH)),m=grp('b_m',0,0,248,54,pill+row(WH)))
     n=f'(clamp(round({FR[t_]} * 10), 1, 10) - 1)'
     # The battery sends plain "84". Add the sign to a bare whole number on a 0-100 scale that is close to the
     # battery level: the two can update at different moments.
@@ -268,35 +345,40 @@ def bottom(t_): # 248 x 66 at 104,350. Modules draws in the top 54; Ring draws t
             norm=cond([('[BATTERY_CHARGING_STATUS]',cond([(bare,ch('%s%%'))],ch('%s')))],norm)
         return cond([(batt,norm)],plain)
     def g(x,y,p,d,c,u): return draw(dline(x,y,x+9*p+.1,y,p,d,u)+dline(x,y,x+.1,y,p,d,c,tr('endX',f'{x+.1:g} + {n} * {p}')),0,0,248,54)
-    return layouts(w=248,h=72,r_=grp('g_r',0,18,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER',' low')),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START','')))
+    ringv=lambda n_:grp(n_,0,18,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER',' low'))
+    # Matrix: dots at 8 + 10 n of the face, 23 of them for the gauge
+    mt=lambda c:cond([(bare if t_=='RANGED_VALUE' else '1 == 2',btext(4,-2,240,60,60,'mid',tmpl('%s%%',TX),c,True))],cond([(f'textLength({"("+v+")"}) <= 5',btext(4,-2,240,60,60,'mid',S(v),c,True))],text(4,10,240,36,26,B_,c,'CENTER',S(v),True)))
+    mbar=draw(dline(14,68,234.1,68,10,8,'#555555')+dline(14,68,14.1,68,10,8,'#FFFFFF',tr('endX',f'14.1 + (clamp(round({FR[t_]} * 23), 1, 23) - 1) * 10')),0,0,248,72)
+    mxv=grp('g_x',0,0,248,72,(cond([(f'{batt}',cond([(LOW,mt(A0))],mt('#B4B4B4')))],mt('#B4B4B4')) if t_=='RANGED_VALUE' else mt('#B4B4B4'))+mbar)
+    return layouts(w=248,h=72,hourly=ringv('g_h'),matrix=mxv,r_=ringv('g_r'),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START','')))
 box=lambda w,h,m=2:f'<BoundingRoundBox x="{m}" y="{m}" width="{w-2*m}" height="{h-2*m}" cornerRadius="10" outlinePadding="2"/>'
 ov=lambda w,h:f'<BoundingOval x="0" y="0" width="{w}" height="{h}" outlinePadding="2"/>'
 # Drawing is clipped to the bounds, so they must hold the whole shape (slot 1's disc reaches y 124).
 # The system step provider only offers SHORT_TEXT.
 slots=slot(1,'left',54,214,144,124,box(144,124,0),TXT+IMG,('HEART_RATE','SHORT_TEXT'),s1)\
- +slot(2,'bottom',104,350,248,72,'<BoundingRoundBox x="0" y="0" width="248" height="72" cornerRadius="27" outlinePadding="2"/>',['RANGED_VALUE','GOAL_PROGRESS','SHORT_TEXT'],('WATCH_BATTERY','RANGED_VALUE'),bottom)\
+ +slot(2,'bottom',104,350,248,72,'<BoundingRoundBox x="0" y="0" width="248" height="72" cornerRadius="8" outlinePadding="2"/>',['RANGED_VALUE','GOAL_PROGRESS','SHORT_TEXT'],('WATCH_BATTERY','RANGED_VALUE'),bottom)\
  +slot(3,'middle',197,230,100,100,ov(100,100),TXT+IMG,('SUNRISE_SUNSET','SHORT_TEXT'),circ)\
- +slot(4,'right',305,230,100,100,ov(100,100),['GOAL_PROGRESS','RANGED_VALUE','SHORT_TEXT']+IMG,('STEP_COUNT','SHORT_TEXT'),circ)\
- +slot(5,'lower_row',203,313,186,36,box(186,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,186,94,A0,'bpm'),w=186,h=36))\
- +slot(6,'upper_row',203,278,186,36,box(186,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,186,94,WH,'steps',GOAL if t_=='SHORT_TEXT' else '[STEP_GOAL] > 0 && [STEP_PERCENT] >= 100'),w=186,h=36))
+ +slot(4,'right',305,230,100,100,ov(100,100),['GOAL_PROGRESS','RANGED_VALUE','SHORT_TEXT']+IMG,('STEP_COUNT','SHORT_TEXT'),lambda t_:circ(t_,'steps'))\
+ +slot(5,'lower_row',203,313,186,36,box(186,36),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(crow(t_,186,94,A0,'bpm'),w=186,h=36,hourly=crow(t_,186,133,A0,'bpm',None,24,20)))\
+ +slot(6,'upper_row',203,278,186,36,box(186,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(crow(t_,186,94,WH,'steps',GOAL if t_=='SHORT_TEXT' else '[STEP_GOAL] > 0 && [STEP_PERCENT] >= 100'),w=186,h=36))\
+ +slot(7,'lower_left',48,313,155,36,box(155,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(w=155,h=36,hourly=crow(t_,155,95,WH,'steps',goal_(t_),24,20)))\
+ +slot(8,'side',324,166,100,58,box(100,58),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(w=100,h=58,giant=stack(t_,100,58,0,0,'bpm')))
 # ---------- settings
 TH=[('red','Red','#FF3B30 #4A1A17 #D6281F #FFFFFF'),('amber','Amber','#FFB020 #4A3508 #FFB020 #000000'),('green','Green','#4BE38A #123F26 #4BE38A #000000'),('blue','Blue','#5AB0FF #16324D #5AB0FF #000000'),('white','White','#F4F4F4 #4A4A4A #F4F4F4 #000000')]
-strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_panel':'Panel','set_labels':'Row labels','labels_words':'Words','labels_icons':'Icons','layout_ring':'Ring','layout_modules':'Modules','preset_everyday':'Everyday','preset_widgets':'Widgets',
+strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_panel':'Panel','set_labels':'Row labels','labels_words':'Words','labels_icons':'Icons','layout_ring':'Ring','layout_modules':'Modules','layout_matrix':'Matrix','layout_giant':'Giant','layout_hourly':'Hourly','preset_everyday':'Everyday','preset_widgets':'Widgets','preset_matrix':'Matrix','preset_giant':'Giant','preset_hourly':'Hourly',
+ 'slot_lower_left':'Lower left','slot_side':'Side',
  'slot_left':'Left','slot_bottom':'Bottom','slot_middle':'Middle','slot_right':'Right','slot_lower_row':'Lower row','slot_upper_row':'Upper row'}
 conf='<ColorConfiguration id="accent" displayName="set_colour" defaultValue="red">'
 for i,n,c in TH: strings['colour_'+i]=n;conf+=f'<ColorOption id="{i}" displayName="colour_{i}" colors="{c}"/>'
 # Only one setting may list complicationSlotIds: Wear OS 7 rejects the whole face if Layout and Panel both do.
-conf+='</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel labels" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/></ListConfiguration>'
+conf+='</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel labels" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/><ListOption id="matrix" displayName="layout_matrix" icon="icon_matrix" childSettingIds="labels" complicationSlotIds="1 2 3 4"/><ListOption id="giant" displayName="layout_giant" icon="icon_giant" childSettingIds="labels" complicationSlotIds="4 8"/><ListOption id="hourly" displayName="layout_hourly" icon="icon_hourly" childSettingIds="labels" complicationSlotIds="2 5 7"/></ListConfiguration>'
 conf+='<ListConfiguration id="panel" displayName="set_panel" defaultValue="forecast">'
 for q in PN:
     k=q.lower();strings['panel_'+k]=q;conf+=f'<ListOption id="{k}" displayName="panel_{k}" icon="icon_panel_{k}"/>'
 conf+='</ListConfiguration><ListConfiguration id="labels" displayName="set_labels" defaultValue="words"><ListOption id="words" displayName="labels_words"/><ListOption id="icons" displayName="labels_icons"/></ListConfiguration><Flavors defaultValue="everyday">'
-for f,l in(('everyday','ring'),('widgets','modules')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="forecast"/><Configuration id="labels" optionId="words"/></Flavor>'
+for f,l in(('everyday','ring'),('widgets','modules'),('matrix','matrix'),('giant','giant'),('hourly','hourly')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="forecast"/><Configuration id="labels" optionId="words"/></Flavor>'
 conf+='</Flavors>'
-def icon(n,svg,s): cairosvg.svg2png(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').encode(),write_to=f'{RES}/drawable-nodpi/{n}.png',output_width=s,output_height=s)
-icon('icon_ring',mini('Ring',456,p='Forecast'),200);icon('icon_modules',mini('Modules',456),200);icon('preview',mini('Ring',456,p='Forecast'),456)
-for q in PN: icon('icon_panel_'+q.lower(),mini('Ring',456,p=q),200)
-xml='<?xml version="1.0" encoding="UTF-8"?>\n<WatchFace width="456" height="456" clipShape="CIRCLE">\n<Metadata key="CLOCK_TYPE" value="DIGITAL"/>\n<Metadata key="PREVIEW_TIME" value="11:24:38"/>\n<UserConfigurations>'+conf+'</UserConfigurations>\n<BitmapFonts>\n'+''.join(fonts)+'</BitmapFonts>\n<Scene backgroundColor="#ff000000">'+lst('layout',[('ring',ring),('modules',modules)])+slots+'</Scene>\n</WatchFace>\n'
+xml='<?xml version="1.0" encoding="UTF-8"?>\n<WatchFace width="456" height="456" clipShape="CIRCLE">\n<Metadata key="CLOCK_TYPE" value="DIGITAL"/>\n<Metadata key="PREVIEW_TIME" value="11:24:38"/>\n<UserConfigurations>'+conf+'</UserConfigurations>\n<BitmapFonts>\n'+''.join(fonts)+'</BitmapFonts>\n<Scene backgroundColor="#ff000000">'+lst('layout',[('ring',ring),('modules',modules),('matrix',matrix),('giant',giant),('hourly',hourly)])+slots+'</Scene>\n</WatchFace>\n'
 from lxml import etree
 doc=etree.fromstring(xml.encode(),etree.XMLParser(remove_blank_text=True,strip_cdata=False));etree.indent(doc,'  ')
 for f in doc.iter('Font','BitmapFont'):
@@ -308,4 +390,15 @@ open(RES+'/raw/watchface.xml','wb').write(etree.tostring(doc,xml_declaration=Tru
 open(RES+'/values/strings.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'+''.join(f'    <string name="{k}">{v}</string>\n' for k,v in strings.items())+'</resources>\n')
 open(RES+'/xml/watch_face_info.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<WatchFaceInfo>\n    <Preview value="@drawable/preview" />\n    <MultipleInstancesAllowed value="true" />\n    <Editable value="true" />\n    <FlavorsSupported value="true" />\n</WatchFaceInfo>\n')
 for w in('Medium','Bold'): shutil.copy(f'{HERE}/fonts/JetBrainsMono-{w}.ttf',f'{RES}/font/jetbrains_mono_{w.lower()}.ttf')
+# Icons and the preview are the face itself, drawn by sim.py, so they can't go out of date. Needs JetBrains Mono installed on the system.
+import sim,datetime
+from PIL import Image,ImageDraw
+def icon(n,size,**cfg):
+    f=sim.R(sim.X,datetime.datetime(2026,12,25,11,24,38),{'accent':'red','layout':'ring','panel':'forecast',**cfg},sim.DEF).sf
+    f.write_to_png(f'{RES}/drawable-nodpi/{n}.png');im=Image.open(f'{RES}/drawable-nodpi/{n}.png').convert('RGBA')
+    m=Image.new('L',(912,912));ImageDraw.Draw(m).ellipse((0,0,911,911),fill=255);im.putalpha(m.resize((456,456)))
+    im.resize((size,size),Image.LANCZOS).save(f'{RES}/drawable-nodpi/{n}.png')
+for q in('ring','modules','matrix','giant','hourly'): icon('icon_'+q,200,layout=q)
+for q in PN: icon('icon_panel_'+q.lower(),200,panel=q.lower())
+icon('preview',456)
 print(len(xml),'chars;',len(os.listdir(RES+'/drawable-nodpi')),'images')

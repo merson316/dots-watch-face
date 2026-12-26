@@ -36,7 +36,7 @@ class P:
         assert s.nx()==')'
         return {'round':lambda a:int(math.floor(a+.5)),'floor':lambda a:int(math.floor(a)),'clamp':lambda v,l,h:max(l,min(h,v)),'textLength':lambda a:len(str(a)),'subText':lambda a,i,j:str(a)[i:j]}[x](*a)
 class R:
-    def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5),unread=0,charging=False,battery=84,steps=65,days=((2,8,2,30),(1,6,12,40),(-1,4,11,70),(3,9,8,90),(5,11,9,60),(4,8,1,0)),hourly=(2,2,2,2,2),chance=30,uv=1):
+    def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5,4,4,3),unread=0,charging=False,battery=84,steps=65,days=((2,8,2,30),(1,6,12,40),(-1,4,11,70),(3,9,8,90),(5,11,9,60),(4,8,1,0)),hourly=(2,2,2,2,2,2,2,2),chance=30,uv=1):
         s.t=etree.parse(xml).getroot();s.cfg=cfg={'labels':'words',**cfg};s.comp=comp;s.amb=ambient;s.cur=None;s.now=now
         moond={0:0,7:2,14:4,21:6}.get(moon,1 if moon<7 else 3 if moon<14 else 5 if moon<21 else 7)
         s.e=dict(UNREAD_NOTIFICATION_COUNT=unread,BATTERY_CHARGING_STATUS=charging,BATTERY_PERCENT=battery,DAY=now.day,DAY_OF_WEEK=now.isoweekday()%7+1,DAYS_IN_MONTH=calendar.monthrange(now.year,now.month)[1],WEEK_IN_YEAR=(now.timetuple().tm_yday-1)//7+1,HOUR_0_23=now.hour,MINUTE=now.minute,SECOND=now.second,DAY_OF_WEEK_S=now.strftime('%a'),MONTH_S=now.strftime('%b'),IS_24_HOUR_MODE=h24,MOON_PHASE_POSITION=moon,MOON_PHASE_TYPE=moond)
@@ -45,7 +45,8 @@ class R:
         for i in range(1,6):
             g=f'WEATHER.DAYS.{i}.';s.e[g+'IS_AVAILABLE']=ok=wx and i<len(days)
             s.e.update({g+a:days[i][j] if ok else None for j,a in enumerate(('TEMPERATURE_LOW','TEMPERATURE_HIGH','CONDITION_DAY','CHANCE_OF_PRECIPITATION'))})
-        for i in range(1,6): s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=wx;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i];s.e[f'WEATHER.HOURS.{i}.CONDITION']=hourly[i-1]
+        s.e.update(HOUR_0_23_Z=f'{now.hour:02d}',HOUR_1_12=now.hour%12 or 12,MINUTE_Z=f'{now.minute:02d}')
+        for i in range(1,9): ok=wx and i<len(temps) and i<=len(hourly);s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=ok;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i] if ok else None;s.e[f'WEATHER.HOURS.{i}.CONDITION']=hourly[i-1] if ok else None
         s.col={o.get('id'):o.get('colors').split() for o in s.t.iter('ColorOption')}
         s.bf={f.get('name'):{c.get('name'):c for c in f} for f in s.t.find('BitmapFonts')}
         s.slots=set();allr=set()
@@ -96,6 +97,8 @@ class R:
         elif g=='Group': [s.node(k,al,tint) for k in n]
         elif g=='PartDraw': [s.shape(k,al,tint) for k in n if k.tag not in('Variant','Transform')]
         elif g=='PartImage':
+            res=n.find('Image').get('resource')
+            if res[0]!='[': c.set_source_surface(C.ImageSurface.create_from_png(f'{RES}/drawable-nodpi/{res}.png'),0,0);c.paint_with_alpha(al);c.restore();return
             c.set_source_rgba(*s.color(tint or '#FFFFFF'),al);c.set_line_width(2);c.arc(w/2,h/2,w/2-2,0,7);c.stroke();c.move_to(w/2,h/2);c.line_to(w/2,h*.25);c.stroke()
         elif g=='PartText': s.text(n.find('Text'),w,h,al,tint)
         elif g=='DigitalClock':
@@ -147,7 +150,7 @@ class R:
         if hh>h+2: s.overflow.append(('tall',st,z,h))
         x={'START':0,'CENTER':(w-adv)/2,'END':w-adv}[t.get('align')];c.move_to(x,h/2-hh/2+1.02*z);c.set_source_rgba(*s.color(tint or f.get('color')),al);c.show_text(st)
 X=RES+'/raw/watchface.xml'
-DEF={'1':('SHORT_TEXT',dict(TEXT='68',TITLE='bpm')),'2':('RANGED_VALUE',dict(TEXT='84%',RANGED_VALUE_VALUE=84,RANGED_VALUE_MIN=0,RANGED_VALUE_MAX=100)),'3':('SHORT_TEXT',dict(TEXT='15:54',TITLE='Sunset')),'4':('GOAL_PROGRESS',dict(TEXT='6,482',GOAL_PROGRESS_VALUE=6482,GOAL_PROGRESS_TARGET_VALUE=10000)),'5':('SHORT_TEXT',dict(TEXT='68',MONOCHROMATIC_IMAGE='i')),'6':('SHORT_TEXT',dict(TEXT='6482',MONOCHROMATIC_IMAGE='i'))}
+DEF={'1':('SHORT_TEXT',dict(TEXT='68',TITLE='bpm')),'2':('RANGED_VALUE',dict(TEXT='84%',RANGED_VALUE_VALUE=84,RANGED_VALUE_MIN=0,RANGED_VALUE_MAX=100)),'3':('SHORT_TEXT',dict(TEXT='15:54',TITLE='Sunset')),'4':('GOAL_PROGRESS',dict(TEXT='6482',MONOCHROMATIC_IMAGE='i',GOAL_PROGRESS_VALUE=6482,GOAL_PROGRESS_TARGET_VALUE=10000)),'5':('SHORT_TEXT',dict(TEXT='68',MONOCHROMATIC_IMAGE='i')),'6':('SHORT_TEXT',dict(TEXT='6482',MONOCHROMATIC_IMAGE='i')),'7':('SHORT_TEXT',dict(TEXT='6482',MONOCHROMATIC_IMAGE='i')),'8':('SHORT_TEXT',dict(TEXT='68',MONOCHROMATIC_IMAGE='i'))}
 def sheet(cases,out,cols=4):
     s=C.ImageSurface(C.FORMAT_ARGB32,cols*470,((len(cases)-1)//cols+1)*470);c=C.Context(s);c.set_source_rgb(.35,.35,.35);c.paint()
     for i,(nm,k) in enumerate(cases):

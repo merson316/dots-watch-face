@@ -1,7 +1,7 @@
 # Dots watch face: handover
 
 A Watch Face Format (WFF) 5 digital face for the 45 mm Pixel Watch 5: Wear OS 7, API 37, 456 x 456 round.
-It is XML and images only, with no app code. Two of the five layouts are built (Ring, Modules).
+It is XML and images only, with no app code. All five layouts are built: Ring, Modules, Matrix, Giant and Hourly.
 
 Style guide: https://claude.ai/artifact/AmKfvBqjzRN7tbEAQ9zQpP#page-guide (private to Sean; ask him for an export if you can't open it)
 
@@ -102,11 +102,16 @@ WFF allows eight per face in total, and each has one fixed position, so layouts 
 | 4 right | 305, 230, 100, 100 | | yes | yes | yes | | STEP_COUNT |
 | 5 lower_row | 203, 313, 186, 36 | yes | | | | yes | HEART_RATE |
 | 6 upper_row | 203, 278, 186, 36 | yes | | | | | STEP_COUNT |
-| 7 lower left (not built) | 52, 310, 152, 32 | | | | | yes | STEP_COUNT |
-| 8 side (not built) | 324, 166, 100, 58 | | | | yes | | HEART_RATE |
+| 7 lower_left | 48, 313, 155, 36 | | | | | yes | STEP_COUNT |
+| 8 side | 324, 166, 100, 58 | | | | yes | | HEART_RATE |
 
 These numbers are the built ones and win over the style guide where they differ by a few pixels.
 Weather, rain and the hourly chart are drawn by the face, because there is no default weather provider.
+
+Matrix, Giant and Hourly differ from the first mock-ups in `L.py`:
+- Matrix: all dots sit on a grid at 8 + 10 n. Text sits in holes in the background image (`mhole`). A weather line was added below the time.
+- Giant: draws its battery itself, because slot 2 would cover the minutes. Rows as in Ring, with the label under the value.
+- Hourly: now and eight hours, the most that the watch supplies (the mock-up had ten). Coloured by weather, like Forecast.
 
 ## Changing the face
 
@@ -122,6 +127,8 @@ python3 draw_edge_cases.py     # edge_cases.png
 
 - `wff.py`: the generator. `L.py`: mock-up geometry for all five layouts, so start there for Matrix, Giant and Hourly.
 - `s.py`, `d.py`, `g.py`: dot fonts and helpers inherited from the mock-ups.
+- `draw_new.py`: Matrix, Giant and Hourly with edge cases (new_layouts.png).
+- The icons and the preview are drawn by `sim.py` at the end of `wff.py`, so JetBrains Mono must be installed on the system.
 - `draw_watch_icons.py`: preview with the Pixel Watch's own icons.
 - `sim.py`: approximate renderer. Google's renderer wins any disagreement.
 
@@ -132,6 +139,5 @@ XML gotchas already hit:
 
 ## After the test passes
 
-1. Build Matrix, Giant and Hourly from `L.py`, adding slots 7 and 8.
-2. Add their options, icons and presets, then rerun everything above.
-3. Before any Play release, make a private signing key. Release builds are unsigned until then. `dots-test.keystore` is public by design.
+1. Check Matrix, Giant and Hourly on the watch (tested on the emulator only, with fixed weather values).
+2. Before any Play release, make a private signing key. Release builds are unsigned until then. `dots-test.keystore` is public by design.

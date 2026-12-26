@@ -9,8 +9,16 @@
     <string name="labels_icons">Icons</string>
     <string name="layout_ring">Ring</string>
     <string name="layout_modules">Modules</string>
+    <string name="layout_matrix">Matrix</string>
+    <string name="layout_giant">Giant</string>
+    <string name="layout_hourly">Hourly</string>
     <string name="preset_everyday">Everyday</string>
     <string name="preset_widgets">Widgets</string>
+    <string name="preset_matrix">Matrix</string>
+    <string name="preset_giant">Giant</string>
+    <string name="preset_hourly">Hourly</string>
+    <string name="slot_lower_left">Lower left</string>
+    <string name="slot_side">Side</string>
     <string name="slot_left">Left</string>
     <string name="slot_bottom">Bottom</string>
     <string name="slot_middle">Middle</string>
