@@ -50,9 +50,10 @@ System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulat
 - `design/draw_watch_icons.py` draws the face with these icons in place. Use it, not the emulator, to judge them.
 
 Forecast, Rain and Steps were drawn by Google's renderer with fixed values put in place of the sources, because the emulator has no weather.
-Not confirmed on the watch yet.
+Confirmed on the watch: Forecast matches the weather app with the right day letters, Steps shows a percentage, the Panel setting works, and the stray
+dots after the time have not come back.
 
-Live weather and the Hours caption (coldest to warmest) work on the watch. Not confirmed there yet: the taps, the editor.
+Live weather and the Hours caption (coldest to warmest) work on the watch. Not confirmed there yet: the taps, the Row labels setting, the rain and snow timing.
 The watch's screenshots are 480 x 480. The face is designed in 456 units and scales up.
 
 Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`. Start the emulator with
@@ -66,8 +67,9 @@ Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`
 | `childSettingIds="panel"` shows Panel for Ring only | Cosmetic. Panel has no effect in Modules. |
 | A `0.1 N` dash with round caps draws separate round dots (confirmed on the emulator) | Swap to images, or an arc with `renderMode="MASK"` over a dot image |
 | `WEATHER.HOURS.1` is the next hour | Shift the index in the Hours panel |
-| `WEATHER.DAYS.1` is tomorrow (the docs say "days from now"), and the watch supplies days 1 to 5 | Shift the index in Forecast and Rain. Missing days are left out. |
-| The watch supplies `[STEP_GOAL]` and `[STEP_PERCENT]`. The emulator gives 0 for both, so Steps shows "no data" there. | Take the value from a complication slot instead |
+| `WEATHER.DAYS.1` is tomorrow (confirmed on the watch), and the watch supplies day 5, which only Rain uses | Shift the index in Forecast and Rain. Missing days are left out. |
+
+The watch supplies `[STEP_PERCENT]` (confirmed). The emulator gives 0 for all step sources, so Steps shows "no data" there.
 
 ## Design rules
 
