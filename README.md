@@ -107,8 +107,8 @@ python3 -m venv .venv
 
 Debug builds are signed with `dots-test.keystore`, a throwaway key that is public on purpose. Use your own private key to publish anything.
 
-## Credits
+## Licence and credits
 
-The small text is [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the [SIL Open Font License](licences/JetBrainsMono-OFL.txt).
+Dots is under the [MIT licence](LICENSE). The font is not part of that: the small text is [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the [SIL Open Font License](licences/JetBrainsMono-OFL.txt).
 
 This is a personal project. It is not made or endorsed by Google. Pixel Watch and Wear OS are trademarks of Google LLC.
