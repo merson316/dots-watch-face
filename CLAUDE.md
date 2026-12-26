@@ -44,13 +44,12 @@ screen first, and note that HOME or BACK on the face opens the launcher.
 
 System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulator (that shows them all at 6 o'clock, over the ring):
 - Status icons sit at 12 o'clock, one at a time: airplane mode wins over Do Not Disturb. A face can't detect either.
-- Unread notifications show a bar at the bottom edge. At a Glance sits there too, and a face can't detect that, so the ring is always
-  open there (seconds 29 to 31), at Sean's request. Matrix leaves its background dots out around the same spot (`mhole`).
+- Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. Sean wants this gap, as a pointer.
 - Battery saver shows no icon, and a face can't detect it. It turns on at 15% on Sean's watch, so from 15% down, and not while charging, Ring shows
   "9% low" in the accent colour. Modules only has room for the colour.
 - At a Glance (Pixel Watch 4 and 5) draws over any face when it has something to say: an icon at x 199-257, y 381-441, or with text a curved
   band along the bottom edge, between radius 153 and 213. Measured on published pictures of the smaller watch, not on Sean's. A face can't detect it.
-  So nothing important sits in the icon's place: the battery is one line at y 366, and Giant has its gauge and number on either side.
+  It covers Google's own faces too. Sean decided to leave the layouts as they are and not make room for it, because it can't be detected.
 - `design/draw_watch_icons.py` draws the face with these icons in place. Use it, not the emulator, to judge them.
 
 Forecast, Rain and Steps were drawn by Google's renderer with fixed values put in place of the sources, because the emulator has no weather.
@@ -103,7 +102,7 @@ WFF allows eight per face in total, and each has one fixed position, so layouts 
 | Slot | x, y, w, h | Ring | Modules | Matrix | Giant | Hourly | Default |
 |---|---|---|---|---|---|---|---|
 | 1 left | 54, 214, 144, 124 | panel | yes | yes | | | HEART_RATE |
-| 2 bottom | 104, 350, 248, 72 (drawn in the top 32, above At a Glance) | yes | yes | yes | | yes | WATCH_BATTERY |
+| 2 bottom | 104, 350, 248, 72 (Ring draws the gauge 18 lower than Modules) | yes | yes | yes | | yes | WATCH_BATTERY |
 | 3 middle | 197, 230, 100, 100 | | yes | yes | | | SUNRISE_SUNSET |
 | 4 right | 305, 230, 100, 100 | | yes | yes | yes | | STEP_COUNT |
 | 5 lower_row | 203, 313, 186, 36 | yes | | | | yes | HEART_RATE |
