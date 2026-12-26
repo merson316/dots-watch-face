@@ -3,7 +3,14 @@
 A Watch Face Format (WFF) 5 digital face for the 45 mm Pixel Watch 5: Wear OS 7, API 37, 456 x 456 round.
 It is XML and images only, with no app code. All five layouts are built: Ring, Modules, Matrix, Giant and Hourly.
 
-## Do this first
+## Still open
+
+- Check Matrix, Giant and Hourly on the watch. They were tested on the emulator only, with fixed weather values.
+- Check the Row labels setting on the watch.
+- Check the assumptions below that are not marked as confirmed.
+- Before any Play release, make a private signing key. Release builds are unsigned until then. `dots-test.keystore` is public by design.
+
+## Build, install and test
 
 1. Run `./check.sh`. It clones google/watchface (a fixed version) into `.wff-tools`, checks that the generated files are up to date, runs Google's format validator, builds the debug APK, then runs Google's memory check.
 2. Install it on a Wear OS 7 emulator or the watch, and make it the current face:
@@ -17,7 +24,7 @@ It is XML and images only, with no app code. All five layouts are built: Ring, M
 
 Emulator: any Wear OS 7 (API 37) image, on a large round profile. In a VM it needs nested virtualisation (`/dev/kvm` present). If that is missing, test on a watch over Wi-Fi.
 
-## Status
+## What the tests showed
 
 Checked on 2026-12-25, on a Wear OS 7.0 (API 37) emulator at 456 x 456:
 - `./check.sh` passes: validator, debug build and memory check.
@@ -38,8 +45,8 @@ screen first, and note that HOME or BACK on the face opens the launcher.
 System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulator (that shows them all at 6 o'clock, over the ring):
 - Status icons sit at 12 o'clock, one at a time: airplane mode wins over Do Not Disturb. A face can't detect either.
 - Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. This gap is wanted, as a pointer.
-- Battery saver shows no icon, and a face can't detect it. It turns on at 15% on the test watch, so from 15% down, and not while charging, Ring shows
-  "9% low" in the accent colour. Modules only has room for the colour.
+- Battery saver shows no icon, and a face can't detect it. It turns on at 15% on the test watch, so from 15% down, and not while charging, Ring and Hourly show
+  "9% low" in the accent colour. Modules, Matrix and Giant only use the colour.
 - At a Glance (Pixel Watch 4 and 5) draws over any face when it has something to say: an icon at x 199-257, y 381-441, or with text a curved
   band along the bottom edge, between radius 153 and 213. Measured on published pictures of the smaller watch, not on a 45 mm one. A face can't detect it.
   It covers Google's own faces too. The layouts don't make room for it, on purpose, because it can't be detected.
@@ -50,13 +57,13 @@ Confirmed on the watch: Forecast matches the weather app with the right day lett
 dots after the time have not come back.
 
 Live weather and the Hours caption (coldest to warmest) work on the watch. Taps and the rain timing work too. Taps open the front page of the weather app: it
-has no other screen that a face can open, and `Launch` can't pass a place within an app. Not confirmed there yet: the Row labels setting.
+has no other screen that a face can open, and `Launch` can't pass a place within an app.
 The watch's screenshots are 480 x 480. The face is designed in 456 units and scales up.
 
 Local setup: SDK in `~/Android/Sdk`, an AVD with the name `dots_wear7`, Python in `.venv`. Start the emulator with
 `emulator -avd dots_wear7 -no-window -no-audio -gpu swiftshader_indirect`, then `adb shell dumpsys battery unplug`, or the charging screen hides the face.
 
-## Riskiest assumptions, check these early
+## Riskiest assumptions
 
 | Assumption | If it is wrong |
 |---|---|
@@ -138,13 +145,9 @@ Performance, measured on the emulator on 2026-12-26 (renderer CPU, ms per second
 - Long expressions cost load time only: the file is parsed about 11 times when the face is set.
 - Always-on: 1.4 to 3% average pixel level, limit 15%. Giant's minutes are dimmed there, as the largest lit area.
 
+The README pictures in `docs/images` are emulator screenshots of builds with fixed weather. Retake them when a layout changes.
+
 XML gotchas already hit:
 - Whitespace inside `Font`, `Upper` or `Lower` becomes visible text. The generator strips it.
 - In a `Condition` with several cases, the renderer showed the default when an earlier case stopped being true, even if a later case was true. Nest them instead: `cond` in `wff.py` does it for you.
 - `ListConfiguration` can't sit directly inside `Complication` or `ListOption`. Wrap it in a `Group`.
-
-## After the test passes
-
-1. Check Matrix, Giant and Hourly on the watch (tested on the emulator only, with fixed weather values).
-2. The README pictures in `docs/images` are emulator screenshots of builds with fixed weather. Retake them when a layout changes.
-3. Before any Play release, make a private signing key. Release builds are unsigned until then. `dots-test.keystore` is public by design.

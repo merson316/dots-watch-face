@@ -335,8 +335,8 @@ def goal_(t_): return GOAL if t_=='SHORT_TEXT' else '[STEP_GOAL] > 0 && [STEP_PE
 def stack(t_,w,h,x,y,word,hit=None): # Giant: value above label
     return grp('stack',0,0,w,h,hitcol(hit,lambda c:text(x,y,w-x,36,27,B_,c,'START',SV(t_),True),WH)+label(x,y+31,w-x,27,21,'START',word))
 def mdots(t_,w,h,cx,y,fam,most,size,word,col,ly,hit=None): # Matrix: value in dots, or in letters when it is too long, above a label
-    bw=2*min(cx,w-cx)
-    val=lambda c:cond([(upto(t_,most),btext(cx-bw//2,y,bw,size,size,fam,SV(t_),c,True))],text(cx-bw//2,y+(size-36)//2,bw,36,26,B_,c,'CENTER',SV(t_),True,minsize=16))
+    bw=2*min(cx,w-cx);tw=min(bw,108) # letters: no wider than the hole for the label, so that slots 1 and 3 stay apart
+    val=lambda c:cond([(upto(t_,most),btext(cx-bw//2,y,bw,size,size,fam,SV(t_),c,True))],text(cx-tw//2,y+(size-36)//2,tw,36,26,B_,c,'CENTER',SV(t_),True,minsize=16))
     return grp('mdots',0,0,w,h,hitcol(hit,val,col)+label(cx-50,ly,100,28,20,'CENTER',word))
 NUM={'RANGED_VALUE':'round([COMPLICATION.RANGED_VALUE_VALUE])','GOAL_PROGRESS':'round([COMPLICATION.GOAL_PROGRESS_VALUE])'}
 def texted(i,t_,w,h,bodies): # the app's text, or its number when it sends none. One check around it all keeps the expressions short (faster to load).
@@ -368,7 +368,7 @@ def circ(t_,word=None): # 100 x 100
         return layouts(w=100,h=100,m=grp('c_s',0,0,100,100,disc+b),**side)
     rg=draw(darc(50,50,42,20,359,7,'#4B4B4E'),0,0,100,100)+draw(darc(50,50,42,20,1,7,WH,tr('endAngle',f'1 + 18 * (clamp(round({FR[t_]} * 20), 1, 20) - 1)')),0,0,100,100)
     return layouts(w=100,h=100,m=grp('c_r',0,0,100,100,disc+rg+text(15,33,70,34,22,B_,WH,'CENTER',SV(t_),True,minsize=16)),**side)
-def bottom(t_): # 248 x 66 at 104,350. Modules draws in the top 54; Ring draws the gauge 18 lower, halfway between the rows and the seconds ring
+def bottom(t_): # 248 x 72 at 104,350. Modules draws in the top 54; Ring draws the gauge 18 lower, halfway between the rows and the seconds ring
     v=VAL[t_];pill=draw('<RoundRectangle x="0" y="0" width="248" height="54" cornerRadiusX="27" cornerRadiusY="27"><Fill color="#1E1E20"/></RoundRectangle>',0,0,248,54)
     if t_=='SHORT_TEXT':
         row=lambda c:cond([(f'{TI} != null',grp('b_t',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+text(142,9,92,36,22,M_,GY,'START',S(TI),True,True))),(f'{IC} != null',grp('b_i',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+img(142,15,24,GY)))],text(20,9,208,36,26,B_,c,'CENTER',S(v),True))
@@ -434,7 +434,7 @@ open(RES+'/raw/watchface.xml','wb').write(etree.tostring(doc,xml_declaration=Tru
 open(RES+'/values/strings.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'+''.join(f'    <string name="{k}">{v}</string>\n' for k,v in strings.items())+'</resources>\n')
 open(RES+'/xml/watch_face_info.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<WatchFaceInfo>\n    <Preview value="@drawable/preview" />\n    <MultipleInstancesAllowed value="true" />\n    <Editable value="true" />\n    <FlavorsSupported value="true" />\n</WatchFaceInfo>\n')
 for w in('Medium','Bold'): shutil.copy(f'{HERE}/fonts/JetBrainsMono-{w}.ttf',f'{RES}/font/jetbrains_mono_{w.lower()}.ttf')
-# Icons and the preview are the face itself, drawn by sim.py, so they can't go out of date. Needs JetBrains Mono installed on the system.
+# Icons and the preview are the face itself, drawn by sim.py, so they can't go out of date. sim.py uses the fonts in design/fonts.
 import sim,datetime
 from PIL import Image,ImageDraw
 def icon(n,size,**cfg):

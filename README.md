@@ -45,7 +45,7 @@ The pictures are from the Wear OS emulator, with sample weather and activity dat
 - Swaps the rain chance for the UV index or today's high when that tells you more.
 - Turns the step count to your colour when you reach your goal.
 - Opens the ring at the bottom when you have unread notifications (Ring).
-- Shows "9% low" in your colour when the battery is at 15% or less (Ring).
+- Shows "9% low" in your colour when the battery is at 15% or less (Ring and Hourly).
 - Opens the weather, calendar or health app when you tap the matching part.
 
 ## What you need
