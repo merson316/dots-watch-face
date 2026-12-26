@@ -47,6 +47,9 @@ System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulat
 - Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. Sean wants this gap, as a pointer.
 - Battery saver shows no icon, and a face can't detect it. It turns on at 15% on Sean's watch, so from 15% down, and not while charging, Ring shows
   "9% low" in the accent colour. Modules only has room for the colour.
+- At a Glance (Pixel Watch 4 and 5) draws over any face when it has something to say: an icon at x 199-257, y 381-441, or with text a curved
+  band along the bottom edge, between radius 153 and 213. Measured on published pictures of the smaller watch, not on Sean's. A face can't detect it.
+  So nothing important sits in the icon's place: the battery is one line at y 366, and Giant has its gauge and number on either side.
 - `design/draw_watch_icons.py` draws the face with these icons in place. Use it, not the emulator, to judge them.
 
 Forecast, Rain and Steps were drawn by Google's renderer with fixed values put in place of the sources, because the emulator has no weather.
@@ -83,7 +86,8 @@ The watch supplies `[STEP_PERCENT]` (confirmed). The emulator gives 0 for all st
   When it is dry now, the weather row says when it starts, such as "rain 2h", and the row below says "chance".
   When it is wet now, it says when that stops ("dry 2h"). With no rain or snow near, the chance row turns into "7 UV" from UV 6, or today's high at 0%.
   Today's high also takes its place when it is wet now and for the next five hours, because a chance says nothing then.
-- Ring's panel (centred on x = 128) and rows (203 to 389) line up with the edges of the time. The watch sends steps without a comma.
+- Ring's panel (centred on x = 128) and rows (203 to 389) line up with the edges of the time. The watch has sent steps as "6482" and, after
+  the December update, with a space ("6 482"). `SV` in `wff.py` leaves out a comma or space.
 - A Pixel Watch sends steps and heart rate with an icon and no title (the emulator sends titles). A face can't see which app fills a slot, so the setting
   Row labels decides: Words writes "steps" and "bpm" next to any app that sends no title, Icons shows the app's icon.
 - The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.
@@ -98,7 +102,7 @@ WFF allows eight per face in total, and each has one fixed position, so layouts 
 | Slot | x, y, w, h | Ring | Modules | Matrix | Giant | Hourly | Default |
 |---|---|---|---|---|---|---|---|
 | 1 left | 54, 214, 144, 124 | panel | yes | yes | | | HEART_RATE |
-| 2 bottom | 104, 350, 248, 72 (Ring draws the gauge 18 lower than Modules) | yes | yes | yes | | yes | WATCH_BATTERY |
+| 2 bottom | 104, 350, 248, 72 (drawn in the top 32, above At a Glance) | yes | yes | yes | | yes | WATCH_BATTERY |
 | 3 middle | 197, 230, 100, 100 | | yes | yes | | | SUNRISE_SUNSET |
 | 4 right | 305, 230, 100, 100 | | yes | yes | yes | | STEP_COUNT |
 | 5 lower_row | 203, 313, 186, 36 | yes | | | | yes | HEART_RATE |

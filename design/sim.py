@@ -4,7 +4,7 @@ from lxml import etree
 HERE=os.path.dirname(os.path.abspath(__file__));RES=os.path.dirname(HERE)+'/watchface/src/main/res'
 TOK=re.compile(r'\s*(\[[^\]]+\]|\d+\.?\d*|"[^"]*"|[A-Za-z_]\w*|&&|\|\||[=!<>]=|[-+*/%()<>?:,!])')
 class P:
-    def __init__(s,e,env): s.t=TOK.findall(e);assert ''.join(s.t).replace(' ','')==re.sub(r'\s','',e),e;s.i=0;s.v=env
+    def __init__(s,e,env): s.t=TOK.findall(e);assert re.sub(r'\s','',''.join(s.t))==re.sub(r'\s','',e),e;s.i=0;s.v=env
     def pk(s): return s.t[s.i] if s.i<len(s.t) else None
     def nx(s): s.i+=1;return s.t[s.i-1]
     def run(s): r=s.tern();assert s.pk() is None,s.t[s.i:];return r

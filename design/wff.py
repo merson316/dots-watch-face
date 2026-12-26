@@ -43,7 +43,7 @@ bfont5('mid',''.join(G5),10,8.5,'#F4F4F4');bfont5('mid_dim',DAYCH,10,5,'#8A8A8A'
 bfont('mtime','0123456789:',10,80,9,'#FFFFFF');bfont('mtime_dim','0123456789:',10,80,6.5,'#C4C4C4')
 bfont('giant','0123456789',21,148,18,'#F4F4F4');bfont('giant_dim','0123456789',21,148,10,'#C4C4C4')
 # Matrix's unlit dots, left out where text or half-size dots go
-def mhole(x,y): return (200<y<236 and abs(x-228)<95) or (292<y<324 and any(abs(x-m)<54 for m in(128,247,355))) or (244<y<292 and any(abs(x-m)<54 for m in(247,355)))
+def mhole(x,y): return (350<y<382 and 244<x<334) or (200<y<236 and abs(x-228)<95) or (292<y<324 and any(abs(x-m)<54 for m in(128,247,355))) or (244<y<292 and any(abs(x-m)<54 for m in(247,355)))
 png('matrix_bg',456,456,path([(8+c*10,8+q*10) for c in range(45) for q in range(45) if math.hypot(c*10-220,q*10-220)<221 and not mhole(8+c*10,8+q*10)],'#222222',6.5))
 for nm,on,of,d in(('moon','#F4F4F4','#4A4A4A',9.5),('moon_dim','#8A8A8A','#2C2C2C',5.9)):
     s=f'    <BitmapFont name="{nm}">\n'
@@ -246,10 +246,10 @@ def giant_t(v,pre,at):
     hrs_=cond([('[IS_24_HOUR_MODE]',dg(60,65,254,'[HOUR_0_23_Z]'))],cond([('[HOUR_1_12] >= 10',dg(60,65,254,'[HOUR_1_12]'))],dg(186,65,128,'[HOUR_1_12]')))
     return full('g_time'+v,hrs_+dg(60,233,254,'[MINUTE_Z]',A0),at,pre)
 GLOW='[BATTERY_PERCENT] <= 15 && ![BATTERY_CHARGING_STATUS]'
-def ggauge(c): # the face draws this battery itself: slot 2 would cover the minutes
+def ggauge(c): # the face draws this battery itself: slot 2 would cover the minutes. At a Glance's icon fits between gauge and number.
     n='(clamp(round([BATTERY_PERCENT] / 10), 1, 10) - 1)'
-    return draw(dline(149,412,257.1,412,12,9,'#4B4B4E')+dline(149,412,149.1,412,12,9,c,tr('endX',f'149.1 + {n} * 12')))+text(271,395,70,34,23,B_,c,'START',tmpl('%s%%','[BATTERY_PERCENT]'))
-giant=full('giant',date(28)+awake(giant_t)+full('g_rows',brow_w(92,stackrow)+brow_r(314,stackrow)+cond([(GLOW,ggauge(A0))],ggauge(WH))+tap('g_w',318,90,110,64,WEATHER)+tap('g_r',318,334,100,44,WEATHER)+tap('g_date',128,30,200,34,'CALENDAR')+tap('g_batt',140,392,190,42,'BATTERY_STATUS'),pre=HIDE))
+    return draw(dline(105,406,186.1,406,9,7,'#4B4B4E')+dline(105,406,105.1,406,9,7,c,tr('endX',f'105.1 + {n} * 9')))+text(266,389,74,34,23,B_,c,'START',tmpl('%s%%','[BATTERY_PERCENT]'))
+giant=full('giant',date(28)+awake(giant_t)+full('g_rows',brow_w(92,stackrow)+brow_r(314,stackrow)+cond([(GLOW,ggauge(A0))],ggauge(WH))+tap('g_w',318,90,110,64,WEATHER)+tap('g_r',318,334,100,44,WEATHER)+tap('g_date',128,30,200,34,'CALENDAR')+tap('g_batt',98,388,98,36,'BATTERY_STATUS')+tap('g_batt2',260,388,80,36,'BATTERY_STATUS'),pre=HIDE))
 # ---------- hourly layout: now and the next eight hours, the most that the watch supplies. Hours that are missing are left out.
 HOK=lambda i:'[WEATHER.IS_AVAILABLE]' if i==0 else f'[WEATHER.HOURS.{i}.IS_AVAILABLE]'
 HT=['[WEATHER.TEMPERATURE]']+[f'[WEATHER.HOURS.{i}.TEMPERATURE]' for i in range(1,9)]
@@ -275,18 +275,28 @@ GV,GT='[COMPLICATION.GOAL_PROGRESS_VALUE]','[COMPLICATION.GOAL_PROGRESS_TARGET_V
 FR={'RANGED_VALUE':f'(clamp({RV}, {RA}, {RB}) - {RA}) / ({RB} - {RA})','GOAL_PROGRESS':f'clamp({GV}, 0, {GT}) / {GT}'}
 def img(x,y,s,tint,res=IC): return f'<PartImage x="{x}" y="{y}" width="{s}" height="{s}"{f" tintColor={chr(34)}{tint}{chr(34)}" if tint else ""}><Image resource="{res}"/></PartImage>'
 S=lambda e:tmpl('%s',e)
-# Goal reached: the watch's own goal, or 10,000 when it does not share one. A slot's number is text, so 10,000 is told by its length:
-# five digits, or six characters with a separator. "6,482" also has five, so the second character must not be a separator.
-SEP2=' || '.join(f'subText({TX}, 1, 2) == "{c}"' for c in ',. ')
-GOAL=f'([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100) || ([STEP_GOAL] <= 0 && (textLength({TX}) >= 6 || (textLength({TX}) == 5 && !({SEP2}))))'
+# Steps come as text, and the watch has sent "6482", "6,482" and "6 482" (with one of several kinds of space). The separator is left out:
+# five characters with one in second place, or six with one in third place, that end in a digit ("6 May" does not).
+SEPS=', \u00a0\u202f\u2009'
+def among_(e,i,cs): return '('+' || '.join(f'subText({e}, {i}, {i+1}) == "{c}"' for c in cs)+')'
+def sep(e,n): return f'textLength({e}) == {n+4} && {among_(e,n,SEPS)} && {among_(e,n+3,"0123456789")}' # separator after n digits
+def ex(t_): return TX if t_=='SHORT_TEXT' else f'({VAL[t_]})'
+def SV(t_): # a slot's value without the separator
+    if t_=='RANGED_VALUE': return S(VAL[t_]) # steps do not come as this type
+    e=ex(t_);return tmpl('%s%s',f'({sep(e,1)}) ? subText({e}, 0, 1) : (({sep(e,2)}) ? subText({e}, 0, 2) : {e})',f'({sep(e,1)}) ? subText({e}, 2, 5) : (({sep(e,2)}) ? subText({e}, 3, 6) : "")')
+def upto(t_,n): # is the value at most n characters long, without the separator?
+    e=ex(t_)
+    if t_=='RANGED_VALUE' or n not in(4,5): return f'textLength({e}) <= {n}'
+    return f'textLength({e}) <= {n} || ({sep(e,n-3)})'
+# Goal reached: the watch's own goal, or 10,000 when it does not share one, told by the length: five digits or more.
+GOAL=f'([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100) || ([STEP_GOAL] <= 0 && (textLength({TX}) >= 6 || (textLength({TX}) == 5 && !{among_(TX,1,SEPS+".")})))'
 def crow(t_,w,split,col,word,hit=None,zv=27,zl=22): # value + label row, h 36
-    v=VAL[t_]
-    row_=lambda n,lab,c=col:grp(n,0,0,w,36,text(0,0,split-10,36,zv,B_,c,'END',S(v),True)+lab)
+    row_=lambda n,lab,c=col:grp(n,0,0,w,36,text(0,0,split-10,36,zv,B_,c,'END',SV(t_),True)+lab)
     words=lambda n,b,c=col:row_(n,text(split,0,w-split,36,zl,M_,GY,'START',b,True,True),c)
     named=cond([(hit,words('vg',word,A0))],words('vw',word)) if hit else words('vw',word)
     # A Pixel Watch sends steps and heart rate with an icon and no title. The face can't see which app fills a slot, so "Row labels" decides.
     icon_=grp('labels',0,0,w,36,lst('labels',[('words',grp('named',0,0,w,36,named)),('icons',row_('vi',img(split,7,22,GY)))]))
-    return cond([(f'{TI} != null',words('vt',S(TI)))],cond([(f'{IC} != null',icon_)],text(6,0,w-6,36,zv,B_,col,'START',S(v),True)))
+    return cond([(f'{TI} != null',words('vt',S(TI)))],cond([(f'{IC} != null',icon_)],text(6,0,w-6,36,zv,B_,col,'START',SV(t_),True)))
 def label(x,y,w,h,z,al,word,s=24): # title, else the word for the default app, else the app's icon
     ix=x if al=='START' else x+(w-s)//2;im=img(ix,y+2,s,GY);t=lambda b:text(x,y,w,h,z,M_,GY,al,b,True,True)
     named=grp('labels',0,0,x+w,y+h,lst('labels',[('words',t(word)),('icons',im)])) if word else im
@@ -294,10 +304,10 @@ def label(x,y,w,h,z,al,word,s=24): # title, else the word for the default app, e
 def hitcol(hit,f,c): return cond([(hit,f(A0))],f(c)) if hit else f(c)
 def goal_(t_): return GOAL if t_=='SHORT_TEXT' else '[STEP_GOAL] > 0 && [STEP_PERCENT] >= 100'
 def stack(t_,w,h,x,y,word,hit=None): # Giant: value above label
-    return grp('stack',0,0,w,h,hitcol(hit,lambda c:text(x,y,w-x,36,27,B_,c,'START',S(VAL[t_]),True),WH)+label(x,y+31,w-x,27,21,'START',word))
+    return grp('stack',0,0,w,h,hitcol(hit,lambda c:text(x,y,w-x,36,27,B_,c,'START',SV(t_),True),WH)+label(x,y+31,w-x,27,21,'START',word))
 def mdots(t_,w,h,cx,y,fam,most,size,word,col,ly,hit=None): # Matrix: value in dots, or in letters when it is too long, above a label
-    v=VAL[t_];n=v if t_=='SHORT_TEXT' else f'({v})';bw=2*min(cx,w-cx)
-    val=lambda c:cond([(f'textLength({n}) <= {most}',btext(cx-bw//2,y,bw,size,size,fam,S(v),c,True))],text(cx-bw//2,y+(size-36)//2,bw,36,26,B_,c,'CENTER',S(v),True,minsize=16))
+    bw=2*min(cx,w-cx)
+    val=lambda c:cond([(upto(t_,most),btext(cx-bw//2,y,bw,size,size,fam,SV(t_),c,True))],text(cx-bw//2,y+(size-36)//2,bw,36,26,B_,c,'CENTER',SV(t_),True,minsize=16))
     return grp('mdots',0,0,w,h,hitcol(hit,val,col)+label(cx-50,ly,100,28,20,'CENTER',word))
 def slot(i,name,x,y,w,h,bound,types,dflt,bodies):
     dp=f'<DefaultProviderPolicy defaultSystemProvider="{dflt[0]}" defaultSystemProviderType="{dflt[1]}"/>'
@@ -309,28 +319,28 @@ def s1(t_): # 144 x 124, centre x 72
     disc=draw(oval(72,66,58,A2),0,0,144,124)
     if t_ in IMG:
         return layouts(grp('if_panel',0,0,144,124,lst('panel',[('complication',grp('big_i',0,0,144,124,imgbody(t_,42,20,60,A0)))])),grp('disc',0,0,144,124,disc+imgbody(t_,46,40,52,A3)),matrix=grp('mx_i',0,0,144,124,imgbody(t_,50,30,48,A0)))
-    v=VAL[t_]
-    ln=lambda n:f'textLength({v if t_=="SHORT_TEXT" else "("+v+")"}) <= {n}'
-    num=cond([(ln(2),btext(0,0,144,84,84,'big',S(v),A0,True)),(ln(3),btext(0,14,144,56,56,'big',S(v),A0,True)),(ln(5),btext(0,24,144,32,32,'big',S(v),A0,True))],text(4,18,136,48,36,B_,A0,'CENTER',S(v),True))
+    ln=lambda n:upto(t_,n)
+    num=cond([(ln(2),btext(0,0,144,84,84,'big',SV(t_),A0,True)),(ln(3),btext(0,14,144,56,56,'big',SV(t_),A0,True)),(ln(5),btext(0,24,144,32,32,'big',SV(t_),A0,True))],text(4,18,136,48,36,B_,A0,'CENTER',SV(t_),True))
     lab=cond([(f'{TI} != null',text(0,88,144,34,24,M_,GY,'CENTER',S(TI),True,True)),(f'{IC} != null',img(58,94,26,GY))])
-    mod=cond([(f'{IC} != null',grp('d_i',0,0,144,124,img(56,20,32,A3)+text(22,58,100,42,32,B_,A3,'CENTER',S(v),True))),(f'{TI} != null',grp('d_t',0,0,144,124,text(22,28,100,42,32,B_,A3,'CENTER',S(v),True)+text(26,70,92,28,20,M_,A3,'CENTER',S(TI),True,True)))],text(18,44,108,44,32,B_,A3,'CENTER',S(v),True))
+    mod=cond([(f'{IC} != null',grp('d_i',0,0,144,124,img(56,20,32,A3)+text(22,58,100,42,32,B_,A3,'CENTER',SV(t_),True))),(f'{TI} != null',grp('d_t',0,0,144,124,text(22,28,100,42,32,B_,A3,'CENTER',SV(t_),True)+text(26,70,92,28,20,M_,A3,'CENTER',S(TI),True,True)))],text(18,44,108,44,32,B_,A3,'CENTER',SV(t_),True))
     return layouts(grp('if_panel',0,0,144,124,lst('panel',[('complication',grp('big_n',0,5,144,119,num+lab))])),grp('disc',0,0,144,124,disc+mod),matrix=mdots(t_,144,124,74,24,'mid',3,60,'bpm',A0,82))
 def circ(t_,word=None): # 100 x 100
     side=dict(giant=stack(t_,100,100,19,10,word,goal_(t_) if t_ in TXT else None)) if word and t_ in TXT else dict(giant=imgbody(t_,19,18,40,WH)) if word else {}
     side['matrix']=grp('mx_ci',0,0,100,100,imgbody(t_,30,18,40,WH)) if t_ in IMG else mdots(t_,100,100,50,23,'half',5,30,word,WH,66,goal_(t_) if word else None)
     disc=draw(oval(50,50,50,'#1E1E20'),0,0,100,100)
     if t_ in IMG: return layouts(w=100,h=100,m=grp('c_i',0,0,100,100,disc+imgbody(t_,26,26,48,WH)),**side)
-    v=VAL[t_]
     if t_=='SHORT_TEXT':
-        b=cond([(f'{TI} != null',grp('c_t',0,0,100,100,text(6,18,88,36,26,B_,WH,'CENTER',S(v),True,minsize=16)+text(10,50,80,28,20,M_,'#B4B4B8','CENTER',S(TI),True,True,16))),(f'{IC} != null',grp('c_ic',0,0,100,100,img(37,16,26,'#B4B4B8')+text(6,42,88,38,26,B_,WH,'CENTER',S(v),True,minsize=16)))],text(6,31,88,38,26,B_,WH,'CENTER',S(v),True,minsize=16))
+        b=cond([(f'{TI} != null',grp('c_t',0,0,100,100,text(6,18,88,36,26,B_,WH,'CENTER',SV(t_),True,minsize=16)+text(10,50,80,28,20,M_,'#B4B4B8','CENTER',S(TI),True,True,16))),(f'{IC} != null',grp('c_ic',0,0,100,100,img(37,16,26,'#B4B4B8')+text(6,42,88,38,26,B_,WH,'CENTER',SV(t_),True,minsize=16)))],text(6,31,88,38,26,B_,WH,'CENTER',SV(t_),True,minsize=16))
         return layouts(w=100,h=100,m=grp('c_s',0,0,100,100,disc+b),**side)
     rg=draw(darc(50,50,42,20,359,7,'#4B4B4E'),0,0,100,100)+draw(darc(50,50,42,20,1,7,WH,tr('endAngle',f'1 + 18 * (clamp(round({FR[t_]} * 20), 1, 20) - 1)')),0,0,100,100)
-    return layouts(w=100,h=100,m=grp('c_r',0,0,100,100,disc+rg+text(15,33,70,34,22,B_,WH,'CENTER',S(v),True,minsize=16)),**side)
-def bottom(t_): # 248 x 66 at 104,350. Modules draws in the top 54; Ring draws the gauge 18 lower, halfway between the rows and the seconds ring
-    v=VAL[t_];pill=draw('<RoundRectangle x="0" y="0" width="248" height="54" cornerRadiusX="27" cornerRadiusY="27"><Fill color="#1E1E20"/></RoundRectangle>',0,0,248,54)
+    return layouts(w=100,h=100,m=grp('c_r',0,0,100,100,disc+rg+text(15,33,70,34,22,B_,WH,'CENTER',SV(t_),True,minsize=16)),**side)
+# At a Glance (Pixel Watch 4 and 5) shows an icon at x 199-257, y 381-441 when it has something to say, over any face, and a face can't
+# detect it. So the battery stays above y 381: one line, centred on y 366 (16 from the top of the slot).
+def bottom(t_): # 248 x 72 at 104,350
+    v=VAL[t_];pill=draw('<RoundRectangle x="24" y="0" width="200" height="30" cornerRadiusX="15" cornerRadiusY="15"><Fill color="#1E1E20"/></RoundRectangle>',0,0,248,54)
     if t_=='SHORT_TEXT':
-        row=lambda c:cond([(f'{TI} != null',grp('b_t',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+text(142,9,92,36,22,M_,GY,'START',S(TI),True,True))),(f'{IC} != null',grp('b_i',0,0,248,54,text(20,9,112,36,26,B_,c,'END',S(v),True)+img(142,15,24,GY)))],text(20,9,208,36,26,B_,c,'CENTER',S(v),True))
-        return layouts(w=248,h=72,hourly=grp('b_h',0,8,248,54,row(WH)),matrix=grp('b_x',0,8,248,54,row(WH)),r_=grp('b_r',0,8,248,54,row(WH)),m=grp('b_m',0,0,248,54,pill+row(WH)))
+        row=lambda c:cond([(f'{TI} != null',grp('b_t',0,0,248,54,text(20,-3,112,36,26,B_,c,'END',S(v),True)+text(142,-3,92,36,22,M_,GY,'START',S(TI),True,True))),(f'{IC} != null',grp('b_i',0,0,248,54,text(20,-3,112,36,26,B_,c,'END',S(v),True)+img(142,4,24,GY)))],text(20,-3,208,36,26,B_,c,'CENTER',S(v),True))
+        return layouts(w=248,h=72,hourly=grp('b_h',0,0,248,54,row(WH)),matrix=grp('b_x',0,0,248,54,row(WH)),r_=grp('b_r',0,0,248,54,row(WH)),m=grp('b_m',0,-1,248,54,grp('b_p',0,1,248,54,pill)+row(WH)))
     n=f'(clamp(round({FR[t_]} * 10), 1, 10) - 1)'
     # The battery sends plain "84". Add the sign to a bare whole number on a 0-100 scale that is close to the
     # battery level: the two can update at different moments.
@@ -343,16 +353,17 @@ def bottom(t_): # 248 x 66 at 104,350. Modules draws in the top 54; Ring draws t
         lo=lambda fmt:cond([(LOW,text(x,y,w,h,z,f_,A0,al,tmpl(fmt+word,TX),True))],text(x,y,w,h,z,f_,c,al,tmpl(fmt,TX),True))
         norm=cond([(bare,lo('%s%%'))],lo('%s'))
         if word:
-            ch=lambda f:text(x-20,y,w+40,h,z,f_,c,al,tmpl(f+' chg',TX),True)
+            ch=lambda f:text(x,y,w,h,z,f_,c,al,tmpl(f+' chg',TX),True)
             norm=cond([('[BATTERY_CHARGING_STATUS]',cond([(bare,ch('%s%%'))],ch('%s')))],norm)
         return cond([(batt,norm)],plain)
     def g(x,y,p,d,c,u): return draw(dline(x,y,x+9*p+.1,y,p,d,u)+dline(x,y,x+.1,y,p,d,c,tr('endX',f'{x+.1:g} + {n} * {p}')),0,0,248,54)
-    ringv=lambda n_:grp(n_,0,18,248,54,g(56,10,15,10,A0,A1)+val(44,19,160,35,25,B_,WH,'CENTER',' low'))
-    # Matrix: dots at 8 + 10 n of the face, 23 of them for the gauge
-    mt=lambda c:cond([(bare if t_=='RANGED_VALUE' else '1 == 2',btext(4,-2,240,60,60,'mid',tmpl('%s%%',TX),c,True))],cond([(f'textLength({"("+v+")"}) <= 5',btext(4,-2,240,60,60,'mid',S(v),c,True))],text(4,10,240,36,26,B_,c,'CENTER',S(v),True)))
-    mbar=draw(dline(14,68,234.1,68,10,8,'#555555')+dline(14,68,14.1,68,10,8,'#FFFFFF',tr('endX',f'14.1 + (clamp(round({FR[t_]} * 23), 1, 23) - 1) * 10')),0,0,248,72)
-    mxv=grp('g_x',0,0,248,72,(cond([(f'{batt}',cond([(LOW,mt(A0))],mt('#B4B4B4')))],mt('#B4B4B4')) if t_=='RANGED_VALUE' else mt('#B4B4B4'))+mbar)
-    return layouts(w=248,h=72,hourly=ringv('g_h'),matrix=mxv,r_=ringv('g_r'),m=grp('g_m',0,0,248,54,pill+g(38,27,12,9,WH,'#4B4B4E')+val(160,9,76,36,27,B_,WH,'START','')))
+    ringv=lambda n_:grp(n_,0,0,248,54,g(46,16,11,9,A0,A1)+val(158,-1,90,35,25,B_,WH,'START',' low'))
+    # Matrix: dots at 8 + 10 n of the face, 12 of them for the gauge, and the number in half-size dots
+    tb=lambda body,c:btext(138,3,96,30,30,'half',body,c,True)
+    mt=lambda c:cond([(bare if t_=='RANGED_VALUE' else '1 == 2',tb(tmpl('%s%%',TX),c))],cond([(f'textLength({"("+v+")"}) <= 5',tb(S(v),c))],text(142,0,104,36,24,B_,c,'START',S(v),True,minsize=16)))
+    mbar=draw(dline(24,18,134.1,18,10,8,'#555555')+dline(24,18,24.1,18,10,8,'#FFFFFF',tr('endX',f'24.1 + (clamp(round({FR[t_]} * 12), 1, 12) - 1) * 10')),0,0,248,72)
+    mxv=grp('g_x',0,0,248,72,(cond([(f'{batt}',cond([(LOW,mt(A0))],mt('#FFFFFF')))],mt('#FFFFFF')) if t_=='RANGED_VALUE' else mt('#FFFFFF'))+mbar)
+    return layouts(w=248,h=72,hourly=ringv('g_h'),matrix=mxv,r_=ringv('g_r'),m=grp('g_m',0,0,248,54,pill+g(46,15,11,8,WH,'#4B4B4E')+val(158,-2,64,35,23,B_,WH,'START','')))
 box=lambda w,h,m=2:f'<BoundingRoundBox x="{m}" y="{m}" width="{w-2*m}" height="{h-2*m}" cornerRadius="10" outlinePadding="2"/>'
 ov=lambda w,h:f'<BoundingOval x="0" y="0" width="{w}" height="{h}" outlinePadding="2"/>'
 # Drawing is clipped to the bounds, so they must hold the whole shape (slot 1's disc reaches y 124).
