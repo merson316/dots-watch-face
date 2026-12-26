@@ -43,7 +43,7 @@ bfont5('mid',''.join(G5),10,8.5,'#F4F4F4');bfont5('mid_dim',DAYCH,10,5,'#8A8A8A'
 bfont('mtime','0123456789:',10,80,9,'#FFFFFF');bfont('mtime_dim','0123456789:',10,80,6.5,'#C4C4C4')
 bfont('giant','0123456789',21,148,18,'#F4F4F4');bfont('giant_dim','0123456789',21,148,10,'#C4C4C4')
 # Matrix's unlit dots, left out where text or half-size dots go
-def mhole(x,y): return (350<y<382 and 244<x<334) or (200<y<236 and abs(x-228)<95) or (292<y<324 and any(abs(x-m)<54 for m in(128,247,355))) or (244<y<292 and any(abs(x-m)<54 for m in(247,355)))
+def mhole(x,y): return math.hypot(x-228,y-411)<39 or (y>440 and abs(x-228)<35) or (350<y<382 and 244<x<334) or (200<y<236 and abs(x-228)<95) or (292<y<324 and any(abs(x-m)<54 for m in(128,247,355))) or (244<y<292 and any(abs(x-m)<54 for m in(247,355)))
 png('matrix_bg',456,456,path([(8+c*10,8+q*10) for c in range(45) for q in range(45) if math.hypot(c*10-220,q*10-220)<221 and not mhole(8+c*10,8+q*10)],'#222222',6.5))
 for nm,on,of,d in(('moon','#F4F4F4','#4A4A4A',9.5),('moon_dim','#8A8A8A','#2C2C2C',5.9)):
     s=f'    <BitmapFont name="{nm}">\n'
@@ -217,10 +217,9 @@ def brow_r(y,place=ringrow):
     one=lambda fmt,v,l:brow(y,v,l,'[WEATHER.IS_AVAILABLE]','rain',place).replace(f'<Template>%s<Parameter expression="{v}"/>',f'<Template>{fmt}<Parameter expression="{v}"/>')
     return cond([(f'{dry} && [WEATHER.UV_INDEX] >= 6',one('%s','[WEATHER.UV_INDEX]','"UV"'))],cond([(f'({STAYS}) || ({dry} && [WEATHER.CHANCE_OF_PRECIPITATION] == 0)',one('%s°','[WEATHER.DAY_TEMPERATURE_HIGH]','"high"'))],brow_p(y,place)))
 RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 3 px from the edge of the screen
-# A Pixel Watch shows unread notifications as a small bar below the ring at 6 o'clock. The ring opens there (seconds 29 to 31)
-# to point at it. Do Not Disturb and airplane mode cover the dot at 12 o'clock: a face can't detect those, so the ring stays whole there.
-ICONS='[UNREAD_NOTIFICATION_COUNT] > 0'
-gap=cond([(ICONS,draw('<Rectangle x="0" y="0" width="68" height="38"><Fill color="#000000"/></Rectangle>',194,418,68,38))])
+# The ring is always open at 6 o'clock (seconds 29 to 31): At a Glance's icon and the bar for unread notifications sit there, and a face
+# can't detect the first. Do Not Disturb and airplane mode cover the dot at 12 o'clock: those can't be detected either, so it stays whole there.
+gap=draw('<Rectangle x="0" y="0" width="68" height="38"><Fill color="#000000"/></Rectangle>',194,418,68,38)
 seconds=full('seconds',draw(darc(228,228,RR,60,359.5,8,'#333333'))+draw(darc(228,228,RR,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,228-RR,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6'))+gap,pre=HIDE)
 ring=full('ring',seconds+date(49)+clock(98)+grp('panel',0,4,456,456,lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER))),('forecast',full('p_forecast',forecast+ptap('forecast',WEATHER))),('rain',full('p_rain',rain+ptap('rain',WEATHER))),('steps',full('p_steps',steps))]))+full('ring_rows',brow_w(210)+brow_r(245)+tap('weather',203,208,186,68,WEATHER),pre=HIDE))
 # ---------- modules layout

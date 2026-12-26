@@ -44,7 +44,8 @@ screen first, and note that HOME or BACK on the face opens the launcher.
 
 System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulator (that shows them all at 6 o'clock, over the ring):
 - Status icons sit at 12 o'clock, one at a time: airplane mode wins over Do Not Disturb. A face can't detect either.
-- Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. Sean wants this gap, as a pointer.
+- Unread notifications show a bar at the bottom edge. At a Glance sits there too, and a face can't detect that, so the ring is always
+  open there (seconds 29 to 31), at Sean's request. Matrix leaves its background dots out around the same spot (`mhole`).
 - Battery saver shows no icon, and a face can't detect it. It turns on at 15% on Sean's watch, so from 15% down, and not while charging, Ring shows
   "9% low" in the accent colour. Modules only has room for the colour.
 - At a Glance (Pixel Watch 4 and 5) draws over any face when it has something to say: an icon at x 199-257, y 381-441, or with text a curved
