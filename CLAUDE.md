@@ -53,7 +53,8 @@ Forecast, Rain and Steps were drawn by Google's renderer with fixed values put i
 Confirmed on the watch: Forecast matches the weather app with the right day letters, Steps shows a percentage, the Panel setting works, and the stray
 dots after the time have not come back.
 
-Live weather and the Hours caption (coldest to warmest) work on the watch. Not confirmed there yet: the taps, the Row labels setting, the rain and snow timing.
+Live weather and the Hours caption (coldest to warmest) work on the watch. Taps and the rain timing work too. Taps open the front page of the weather app: it
+has no other screen that a face can open, and `Launch` can't pass a place within an app. Not confirmed there yet: the Row labels setting.
 The watch's screenshots are 480 x 480. The face is designed in 456 units and scales up.
 
 Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`. Start the emulator with
