@@ -82,6 +82,7 @@ The watch supplies `[STEP_PERCENT]` (confirmed). The emulator gives 0 for all st
 - The watch gives one chance for all precipitation. The word "rain" or "snow" comes from the conditions: whichever is first, now or in the next five hours.
   When it is dry now, the weather row says when it starts, such as "rain 2h", and the row below says "chance".
   When it is wet now, it says when that stops ("dry 2h"). With no rain or snow near, the chance row turns into "7 UV" from UV 6, or today's high at 0%.
+  Today's high also takes its place when it is wet now and for the next five hours, because a chance says nothing then.
 - Ring's panel (centred on x = 128) and rows (203 to 389) line up with the edges of the time. The watch sends steps without a comma.
 - A Pixel Watch sends steps and heart rate with an icon and no title (the emulator sends titles). A face can't see which app fills a slot, so the setting
   Row labels decides: Words writes "steps" and "bpm" next to any app that sends no title, Icons shows the app's icon.

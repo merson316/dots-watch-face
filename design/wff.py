@@ -206,6 +206,8 @@ for i in range(5,0,-1): STOP=f'([WEATHER.HOURS.{i}.IS_AVAILABLE] && !{among(f"[W
 SOON=f'{WETNOW} ? ({STOP}) : ({SOON})'
 # The row above then names the rain or snow, so the chance row does not repeat it.
 LATER=f'!{WETNOW} && ('+' || '.join(f'([WEATHER.HOURS.{i}.IS_AVAILABLE] && {among(f"[WEATHER.HOURS.{i}.CONDITION]",SNOWS+RAINS)})' for i in range(1,6))+')'
+# Wet now and for the next five hours: a chance says nothing then, so the row shows today's high.
+STAYS=f'{WETNOW} && !('+' || '.join(f'([WEATHER.HOURS.{i}.IS_AVAILABLE] && !{among(f"[WEATHER.HOURS.{i}.CONDITION]",SNOWS+RAINS)})' for i in range(1,6))+')'
 CHANCE=f'({LATER}) ? "chance" : ({WET})'
 def brow_w(y,place=ringrow): return brow(y,'[WEATHER.TEMPERATURE]',SOON,'[WEATHER.IS_AVAILABLE]','weather',place).replace('<Template>%s<Parameter expression="[WEATHER.TEMPERATURE]"/>','<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/>')
 def brow_p(y,place=ringrow): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',CHANCE,'[WEATHER.IS_AVAILABLE]','rain',place).replace('<Template>%s<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>','<Template>%s%%<Parameter expression="[WEATHER.CHANCE_OF_PRECIPITATION]"/>')
@@ -213,7 +215,7 @@ def brow_p(y,place=ringrow): return brow(y,'[WEATHER.CHANCE_OF_PRECIPITATION]',C
 def brow_r(y,place=ringrow):
     dry=f'[WEATHER.IS_AVAILABLE] && !{WETNOW} && !({LATER})'
     one=lambda fmt,v,l:brow(y,v,l,'[WEATHER.IS_AVAILABLE]','rain',place).replace(f'<Template>%s<Parameter expression="{v}"/>',f'<Template>{fmt}<Parameter expression="{v}"/>')
-    return cond([(f'{dry} && [WEATHER.UV_INDEX] >= 6',one('%s','[WEATHER.UV_INDEX]','"UV"'))],cond([(f'{dry} && [WEATHER.CHANCE_OF_PRECIPITATION] == 0',one('%s°','[WEATHER.DAY_TEMPERATURE_HIGH]','"high"'))],brow_p(y,place)))
+    return cond([(f'{dry} && [WEATHER.UV_INDEX] >= 6',one('%s','[WEATHER.UV_INDEX]','"UV"'))],cond([(f'({STAYS}) || ({dry} && [WEATHER.CHANCE_OF_PRECIPITATION] == 0)',one('%s°','[WEATHER.DAY_TEMPERATURE_HIGH]','"high"'))],brow_p(y,place)))
 RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 3 px from the edge of the screen
 # A Pixel Watch shows unread notifications as a small bar below the ring at 6 o'clock. The ring opens there (seconds 29 to 31)
 # to point at it. Do Not Disturb and airplane mode cover the dot at 12 o'clock: a face can't detect those, so the ring stays whole there.
