@@ -1,9 +1,7 @@
-# Dots watch face: handover
+# Dots watch face: development notes
 
 A Watch Face Format (WFF) 5 digital face for the 45 mm Pixel Watch 5: Wear OS 7, API 37, 456 x 456 round.
 It is XML and images only, with no app code. All five layouts are built: Ring, Modules, Matrix, Giant and Hourly.
-
-Style guide: https://claude.ai/artifact/AmKfvBqjzRN7tbEAQ9zQpP#page-guide (private to Sean; ask him for an export if you can't open it)
 
 ## Do this first
 
@@ -14,16 +12,16 @@ Style guide: https://claude.ai/artifact/AmKfvBqjzRN7tbEAQ9zQpP#page-guide (priva
    adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
    adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId com.dots.watchface
    ```
-3. Work through "What to check on the watch" in README.md. Take a screenshot of each layout, awake and always-on.
+3. Work through `docs/testing.md`. Take a screenshot of each layout, awake and always-on.
 4. Report results, and fix what fails first.
 
-Emulator: any Wear OS 7 (API 37) image, on a large round profile. In a VM it needs nested virtualisation (`/dev/kvm` present). If that is missing, use Android Studio on the Windows PC or go straight to the watch over Wi-Fi.
+Emulator: any Wear OS 7 (API 37) image, on a large round profile. In a VM it needs nested virtualisation (`/dev/kvm` present). If that is missing, test on a watch over Wi-Fi.
 
 ## Status
 
 Checked on 2026-12-25, on a Wear OS 7.0 (API 37) emulator at 456 x 456:
 - `./check.sh` passes: validator, debug build and memory check.
-- Ring with all five panels, and Modules, draw awake and always-on. Each was tested as a build with other defaults, not through the editor.
+- Ring with the five panels of that time, and Modules, draw awake and always-on. Each was tested as a build with other defaults, not through the editor.
 - The original build was rejected: only one setting may list `complicationSlotIds`. Slot 1 is now listed under both layouts, not under Panel.
 
 Fixed after that test, and confirmed on the emulator:
@@ -34,17 +32,17 @@ Fixed after that test, and confirmed on the emulator:
 
 Tap areas (`tap` in `wff.py`): the face draws the weather rows and panels itself, so each has its own `Launch`.
 Weather rows, Hours, Moon and the Modules date line open the Pixel weather app by its component name, because WFF has no weather shortcut.
-Month and Day use the `CALENDAR` shortcut. Steps opens the health app's Today screen, also by component name (read from Sean's watch). The emulator has neither app: the log showed the right targets. When testing taps, wake the
+Month and Day use the `CALENDAR` shortcut. Steps opens the health app's Today screen, also by component name (read from a Pixel Watch 5). The emulator has neither app: the log showed the right targets. When testing taps, wake the
 screen first, and note that HOME or BACK on the face opens the launcher.
 
 System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulator (that shows them all at 6 o'clock, over the ring):
 - Status icons sit at 12 o'clock, one at a time: airplane mode wins over Do Not Disturb. A face can't detect either.
-- Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. Sean wants this gap, as a pointer.
-- Battery saver shows no icon, and a face can't detect it. It turns on at 15% on Sean's watch, so from 15% down, and not while charging, Ring shows
+- Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. This gap is wanted, as a pointer.
+- Battery saver shows no icon, and a face can't detect it. It turns on at 15% on the test watch, so from 15% down, and not while charging, Ring shows
   "9% low" in the accent colour. Modules only has room for the colour.
 - At a Glance (Pixel Watch 4 and 5) draws over any face when it has something to say: an icon at x 199-257, y 381-441, or with text a curved
-  band along the bottom edge, between radius 153 and 213. Measured on published pictures of the smaller watch, not on Sean's. A face can't detect it.
-  It covers Google's own faces too. Sean decided to leave the layouts as they are and not make room for it, because it can't be detected.
+  band along the bottom edge, between radius 153 and 213. Measured on published pictures of the smaller watch, not on a 45 mm one. A face can't detect it.
+  It covers Google's own faces too. The layouts don't make room for it, on purpose, because it can't be detected.
 - `design/draw_watch_icons.py` draws the face with these icons in place. Use it, not the emulator, to judge them.
 
 Forecast, Rain and Steps were drawn by Google's renderer with fixed values put in place of the sources, because the emulator has no weather.
@@ -55,7 +53,7 @@ Live weather and the Hours caption (coldest to warmest) work on the watch. Taps 
 has no other screen that a face can open, and `Launch` can't pass a place within an app. Not confirmed there yet: the Row labels setting.
 The watch's screenshots are 480 x 480. The face is designed in 456 units and scales up.
 
-Local setup (`dev`): SDK in `~/Android/Sdk`, AVD `dots_wear7`, Python in `.venv`. Start the emulator with
+Local setup: SDK in `~/Android/Sdk`, an AVD with the name `dots_wear7`, Python in `.venv`. Start the emulator with
 `emulator -avd dots_wear7 -no-window -no-audio -gpu swiftshader_indirect`, then `adb shell dumpsys battery unplug`, or the charging screen hides the face.
 
 ## Riskiest assumptions, check these early
@@ -75,7 +73,7 @@ The watch supplies `[STEP_PERCENT]` (confirmed). The emulator gives 0 for all st
 - Digital, dense with data, modern. Black background, never a light one.
 - Eight accent colours: red (default), amber, green, blue, white, purple, pink and teal.
 - The accent marks "now" only: live second, today, this hour, heart rate, battery gauge, and the step count once the goal is reached (10,000 if the watch
-  does not share its goal; only when Row labels is Words, as the face can't tell which app is in the row). Exception, at Sean's request: Forecast colours each day by its weather
+  does not share its goal; only when Row labels is Words, as the face can't tell which app is in the row). Exception, on purpose: Forecast colours each day by its weather
   (yellow sun, blue rain, grey cloud, white snow, purple storm), also in always-on, dimmed. Today is the first column, with its letter in the accent colour.
   Rain uses the same blue and white for later days.
 - The watch gives one chance for all precipitation. The word "rain" or "snow" comes from the conditions: whichever is first, now or in the next five hours.
@@ -106,7 +104,6 @@ WFF allows eight per face in total, and each has one fixed position, so layouts 
 | 7 lower_left | 48, 313, 155, 36 | | | | | yes | STEP_COUNT |
 | 8 side | 324, 166, 100, 58 | | | | yes | | HEART_RATE |
 
-These numbers are the built ones and win over the style guide where they differ by a few pixels.
 Weather, rain and the hourly chart are drawn by the face, because there is no default weather provider.
 
 Matrix, Giant and Hourly differ from the first mock-ups in `L.py`:
@@ -149,4 +146,5 @@ XML gotchas already hit:
 ## After the test passes
 
 1. Check Matrix, Giant and Hourly on the watch (tested on the emulator only, with fixed weather values).
-2. Before any Play release, make a private signing key. Release builds are unsigned until then. `dots-test.keystore` is public by design.
+2. The README pictures in `docs/images` are emulator screenshots of builds with fixed weather. Retake them when a layout changes.
+3. Before any Play release, make a private signing key. Release builds are unsigned until then. `dots-test.keystore` is public by design.
