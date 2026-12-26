@@ -1,7 +1,7 @@
-# Dots watch face, test build 0.1.0
+# Dots watch face
 
 A Watch Face Format 5 face for the 45 mm Pixel Watch 5 (Wear OS 7).
-This build has two of the five layouts: Ring and Modules.
+Five layouts: Ring, Modules, Matrix, Giant and Hourly.
 
 ## Install the ready-made APK
 
@@ -12,7 +12,7 @@ This build has two of the five layouts: Ring and Modules.
    ```
    adb pair WATCH_IP:PAIRING_PORT
    adb connect WATCH_IP:CONNECT_PORT
-   adb install -r dots-watch-face-test.apk
+   adb install -r watchface-debug.apk
    ```
 
    The pairing port and the connect port are different numbers.
@@ -27,7 +27,7 @@ Needs JDK 17 or newer and the Android SDK, with `ANDROID_HOME` set.
 adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
 ```
 
-Or run `./check.sh`, which also runs Google's validator and memory check.
+Or run `./check.sh`, which also checks that the generated files are up to date and runs Google's validator and memory check.
 
 Both builds use `dots-test.keystore`, so one installs over the other.
 It is a throwaway key with its password in the build file. Make a new, private key before publishing.
@@ -35,11 +35,13 @@ It is a throwaway key with its password in the build file. Make a new, private k
 ## What to check on the watch
 
 - [ ] The face installs and shows the time in dots.
-- [ ] Changing Layout switches between Ring and Modules.
+- [ ] Changing Layout switches between all five layouts.
 - [ ] Ring offers Upper row, Lower row and Bottom.
 - [ ] Panel appears as a setting for Ring only.
 - [ ] Ring also lists the Left slot. It only shows when Panel is Complication.
-- [ ] Modules offers four slots: Left, Middle, Right, Bottom.
+- [ ] Modules and Matrix offer four slots: Left, Middle, Right, Bottom. Giant offers Right and Side. Hourly offers Bottom, Lower row and Lower left.
+- [ ] Matrix: a dot goes round the edge with the seconds. The sunset and step numbers are large enough to read.
+- [ ] Hourly: nine columns with the right hours below, and pale blue for clear hours after dark.
 - [ ] The seconds ring and battery gauge draw as separate round dots.
 - [ ] The time, date and panel stay in place, thinner and dimmer, in always-on.
 - [ ] The rows are easy enough to tap on the wrist.

@@ -4,3 +4,9 @@ local.properties
 .idea/
 .wff-tools/
 .venv/
+__pycache__/
+# signing keys: only the public test key belongs here
+*.jks
+*.keystore
+!dots-test.keystore
+keystore.properties

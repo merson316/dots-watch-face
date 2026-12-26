@@ -7,7 +7,7 @@ Style guide: https://claude.ai/artifact/AmKfvBqjzRN7tbEAQ9zQpP#page-guide (priva
 
 ## Do this first
 
-1. Run `./check.sh`. It clones google/watchface into `.wff-tools`, runs Google's format validator, builds the debug APK, then runs Google's memory check.
+1. Run `./check.sh`. It clones google/watchface (a fixed version) into `.wff-tools`, checks that the generated files are up to date, runs Google's format validator, builds the debug APK, then runs Google's memory check.
 2. Install it on a Wear OS 7 emulator or the watch, and make it the current face:
 
    ```
@@ -15,16 +15,11 @@ Style guide: https://claude.ai/artifact/AmKfvBqjzRN7tbEAQ9zQpP#page-guide (priva
    adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId com.dots.watchface
    ```
 3. Work through "What to check on the watch" in README.md. Take a screenshot of each layout, awake and always-on.
-4. Report results before adding layouts. Fix what fails in this build first.
+4. Report results, and fix what fails first.
 
 Emulator: any Wear OS 7 (API 37) image, on a large round profile. In a VM it needs nested virtualisation (`/dev/kvm` present). If that is missing, use Android Studio on the Windows PC or go straight to the watch over Wi-Fi.
 
 ## Status
-
-Done, in a sandbox without the Android SDK:
-- `watchface.xml` passes the version 5 XSD from google/watchface.
-- Every layout and panel drawn by `design/sim.py`, our own approximate renderer, including edge cases.
-- An APK was packaged with aapt2 and signed.
 
 Checked on 2026-12-25, on a Wear OS 7.0 (API 37) emulator at 456 x 456:
 - `./check.sh` passes: validator, debug build and memory check.
@@ -127,20 +122,28 @@ Matrix, Giant and Hourly differ from the first mock-ups in `L.py`:
 cd design
 pip install -r requirements.txt
 python3 wff.py                 # writes XML, images and strings
-python3 draw_layouts.py        # layouts.png, needs JetBrains Mono installed on the system
+python3 draw_layouts.py        # layouts.png
 python3 draw_edge_cases.py     # edge_cases.png
 ```
 
-- `wff.py`: the generator. `L.py`: mock-up geometry for all five layouts, so start there for Matrix, Giant and Hourly.
+- `wff.py`: the generator. `L.py`: first mock-ups. `wff.py` still imports the digits, the moon and `path` from it.
 - `s.py`, `d.py`, `g.py`: dot fonts and helpers inherited from the mock-ups.
 - `draw_new.py`: Matrix, Giant and Hourly with edge cases (new_layouts.png).
-- The icons and the preview are drawn by `sim.py` at the end of `wff.py`, so JetBrains Mono must be installed on the system.
+- The icons and the preview are drawn by `sim.py` at the end of `wff.py`.
 - `draw_watch_icons.py`: preview with the Pixel Watch's own icons.
-- `sim.py`: approximate renderer. Google's renderer wins any disagreement.
+- `check_fresh.py`: used by `check.sh`. Fails when `wff.py` was changed but not run.
+- `sim.py`: approximate renderer. It uses the fonts in `design/fonts`, not the system's. Google's renderer wins any disagreement.
+
+Performance, measured on the emulator on 2026-12-26 (renderer CPU, ms per second, awake):
+- Ring redraws the whole screen every second, so what the panel costs counts each time. Dashed lines were the expensive part: with images instead
+  (fonts `bar`, `row16`, `row22`, image `track`) Ring went from 21-31 to 8-10. Always-on draws once a minute and keeps the dashes.
+- Modules, Giant and Hourly draw nothing between minutes. Matrix draws one frame a second, about 7. Layouts that aren't selected cost nothing but load time.
+- Long expressions cost load time only: the file is parsed about 11 times when the face is set.
+- Always-on: 1.4 to 3% average pixel level, limit 15%. Giant's minutes are dimmed there, as the largest lit area.
 
 XML gotchas already hit:
 - Whitespace inside `Font`, `Upper` or `Lower` becomes visible text. The generator strips it.
-- In a `Condition` with several cases, the renderer showed the default when an earlier case stopped being true, even if a later case was true. Nest them instead.
+- In a `Condition` with several cases, the renderer showed the default when an earlier case stopped being true, even if a later case was true. Nest them instead: `cond` in `wff.py` does it for you.
 - `ListConfiguration` can't sit directly inside `Complication` or `ListOption`. Wrap it in a `Group`.
 
 ## After the test passes

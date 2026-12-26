@@ -1,7 +1,13 @@
 """Small WFF renderer for checking geometry and expressions (not Google's renderer)."""
-import os,re,math,calendar,datetime,cairocffi as C
+import os,re,math,calendar,datetime,tempfile
 from lxml import etree
-HERE=os.path.dirname(os.path.abspath(__file__));RES=os.path.dirname(HERE)+'/watchface/src/main/res'
+HERE=os.path.dirname(os.path.abspath(__file__))
+# Use the fonts in design/fonts, whatever is installed on the system. Must be set before cairo loads.
+for f in('Bold','Medium'): assert os.path.exists(f'{HERE}/fonts/JetBrainsMono-{f}.ttf'),'design/fonts is not complete'
+_fc=tempfile.NamedTemporaryFile('w',suffix='.conf',delete=False);_fc.write(f'<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>{HERE}/fonts</dir><cachedir>{tempfile.gettempdir()}/dots-fontcache</cachedir></fontconfig>');_fc.close()
+os.environ['FONTCONFIG_FILE']=_fc.name
+import cairocffi as C
+RES=os.path.dirname(HERE)+'/watchface/src/main/res'
 TOK=re.compile(r'\s*(\[[^\]]+\]|\d+\.?\d*|"[^"]*"|[A-Za-z_]\w*|&&|\|\||[=!<>]=|[-+*/%()<>?:,!])')
 class P:
     def __init__(s,e,env): s.t=TOK.findall(e);assert re.sub(r'\s','',''.join(s.t))==re.sub(r'\s','',e),e;s.i=0;s.v=env
@@ -45,7 +51,7 @@ class R:
         for i in range(1,6):
             g=f'WEATHER.DAYS.{i}.';s.e[g+'IS_AVAILABLE']=ok=wx and i<len(days)
             s.e.update({g+a:days[i][j] if ok else None for j,a in enumerate(('TEMPERATURE_LOW','TEMPERATURE_HIGH','CONDITION_DAY','CHANCE_OF_PRECIPITATION'))})
-        s.e['WEATHER.IS_DAY']=7<=now.hour<18;s.e.update(HOUR_0_23_Z=f'{now.hour:02d}',HOUR_1_12=now.hour%12 or 12,MINUTE_Z=f'{now.minute:02d}')
+        s.e.update(YEAR=now.year,DAY_OF_YEAR=now.timetuple().tm_yday);s.e['WEATHER.IS_DAY']=7<=now.hour<18;s.e.update(HOUR_0_23_Z=f'{now.hour:02d}',HOUR_1_12=now.hour%12 or 12,MINUTE_Z=f'{now.minute:02d}')
         for i in range(1,9): ok=wx and i<len(temps) and i<=len(hourly);s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=ok;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i] if ok else None;s.e[f'WEATHER.HOURS.{i}.IS_DAY']=7<=(now.hour+i)%24<18;s.e[f'WEATHER.HOURS.{i}.CONDITION']=hourly[i-1] if ok else None
         s.col={o.get('id'):o.get('colors').split() for o in s.t.iter('ColorOption')}
         s.bf={f.get('name'):{c.get('name'):c for c in f} for f in s.t.find('BitmapFonts')}
@@ -127,8 +133,8 @@ class R:
         if n.tag=='Lower': return ''.join([n.text or '']+[s.string(k) for k in n]).lower()
         if n.tag=='Template': return (n.text or '')%tuple(s.ev(p.get('expression')) for p in n)
         return (n.text or '').strip()+''.join(s.string(k) for k in n)
-    def bitmap(s,fam,size,st,w,h,al,tint):
-        b=s.bf[fam];items=[b[st]] if st in b else [b[ch] for ch in st if ch in b];k=size/float(items[0].get('height'));tw=sum(float(i.get('width')) for i in items)*k;x=(w-tw)/2
+    def bitmap(s,fam,size,st,w,h,al,tint,align='CENTER'):
+        b=s.bf[fam];items=[b[st]] if st in b else [b[ch] for ch in st if ch in b];k=size/float(items[0].get('height'));tw=sum(float(i.get('width')) for i in items)*k;x=0 if align=='START' else (w-tw)/2
         if tw>w+.5: s.overflow.append((st,tw,w))
         for i in items:
             im=C.ImageSurface.create_from_png(f'{RES}/drawable-nodpi/{i.get("resource")}.png');s.c.save();s.c.translate(x,(h-size)/2);s.c.scale(k,k)
@@ -137,7 +143,7 @@ class R:
             s.c.restore();x+=float(i.get('width'))*k
     def text(s,t,w,h,al,tint):
         b=t.find('BitmapFont')
-        if b is not None: return s.bitmap(b.get('family'),float(b.get('size')),s.string(b),w,h,al,tint)
+        if b is not None: return s.bitmap(b.get('family'),float(b.get('size')),s.string(b),w,h,al,tint,t.get('align'))
         f=t.find('Font');st=s.string(f);c=s.c;z=float(f.get('size'));mn=float(f.get('minSize'));c.select_font_face('JetBrains Mono' if 'bold' in f.get('family') else 'JetBrains Mono Medium',0,1 if 'bold' in f.get('family') else 0)
         while True:
             c.set_font_size(z);adv=c.text_extents(st)[4];hh=1.32*z
