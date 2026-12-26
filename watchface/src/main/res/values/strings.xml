@@ -30,6 +30,9 @@
     <string name="colour_green">Green</string>
     <string name="colour_blue">Blue</string>
     <string name="colour_white">White</string>
+    <string name="colour_purple">Purple</string>
+    <string name="colour_pink">Pink</string>
+    <string name="colour_teal">Teal</string>
     <string name="panel_month">Month</string>
     <string name="panel_day">Day</string>
     <string name="panel_moon">Moon</string>

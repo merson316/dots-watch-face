@@ -34,7 +34,7 @@ class P:
         assert s.nx()=='(';a=[s.tern()]
         while s.pk()==',': s.nx();a.append(s.tern())
         assert s.nx()==')'
-        return {'round':lambda a:int(math.floor(a+.5)),'floor':lambda a:int(math.floor(a)),'clamp':lambda v,l,h:max(l,min(h,v)),'textLength':lambda a:len(str(a)),'subText':lambda a,i,j:str(a)[i:j]}[x](*a)
+        return {'sin':math.sin,'cos':math.cos,'rad':math.radians,'round':lambda a:int(math.floor(a+.5)),'floor':lambda a:int(math.floor(a)),'clamp':lambda v,l,h:max(l,min(h,v)),'textLength':lambda a:len(str(a)),'subText':lambda a,i,j:str(a)[i:j]}[x](*a)
 class R:
     def __init__(s,xml,now,cfg,comp,ambient=False,wx=True,h24=True,moon=16,temps=(7,8,8,7,6,5,4,4,3),unread=0,charging=False,battery=84,steps=65,days=((2,8,2,30),(1,6,12,40),(-1,4,11,70),(3,9,8,90),(5,11,9,60),(4,8,1,0)),hourly=(2,2,2,2,2,2,2,2),chance=30,uv=1):
         s.t=etree.parse(xml).getroot();s.cfg=cfg={'labels':'words',**cfg};s.comp=comp;s.amb=ambient;s.cur=None;s.now=now
@@ -45,8 +45,8 @@ class R:
         for i in range(1,6):
             g=f'WEATHER.DAYS.{i}.';s.e[g+'IS_AVAILABLE']=ok=wx and i<len(days)
             s.e.update({g+a:days[i][j] if ok else None for j,a in enumerate(('TEMPERATURE_LOW','TEMPERATURE_HIGH','CONDITION_DAY','CHANCE_OF_PRECIPITATION'))})
-        s.e.update(HOUR_0_23_Z=f'{now.hour:02d}',HOUR_1_12=now.hour%12 or 12,MINUTE_Z=f'{now.minute:02d}')
-        for i in range(1,9): ok=wx and i<len(temps) and i<=len(hourly);s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=ok;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i] if ok else None;s.e[f'WEATHER.HOURS.{i}.CONDITION']=hourly[i-1] if ok else None
+        s.e['WEATHER.IS_DAY']=7<=now.hour<18;s.e.update(HOUR_0_23_Z=f'{now.hour:02d}',HOUR_1_12=now.hour%12 or 12,MINUTE_Z=f'{now.minute:02d}')
+        for i in range(1,9): ok=wx and i<len(temps) and i<=len(hourly);s.e[f'WEATHER.HOURS.{i}.IS_AVAILABLE']=ok;s.e[f'WEATHER.HOURS.{i}.TEMPERATURE']=temps[i] if ok else None;s.e[f'WEATHER.HOURS.{i}.IS_DAY']=7<=(now.hour+i)%24<18;s.e[f'WEATHER.HOURS.{i}.CONDITION']=hourly[i-1] if ok else None
         s.col={o.get('id'):o.get('colors').split() for o in s.t.iter('ColorOption')}
         s.bf={f.get('name'):{c.get('name'):c for c in f} for f in s.t.find('BitmapFonts')}
         s.slots=set();allr=set()

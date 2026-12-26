@@ -136,7 +136,7 @@ NODATA=lambda name,mk:full(name,both(name+'_e',mk)+cap('no data',col=GY))
 DAYOK=lambda i:'[WEATHER.IS_AVAILABLE]' if i==0 else f'[WEATHER.DAYS.{i}.IS_AVAILABLE]'
 def track(x,k): return draw(dline(x,298,x,298-77.2,11,8*k,'#333333' if k==1 else '#1E1E1E'))
 # Forecast: lowest to highest temperature, coloured by the weather. Today is the first column.
-SUN,RAIN,CLOUD,SNOW,STORM='#FFD23F','#4DA3FF','#A8A8A8','#F4F4F4','#B48CFF'
+SUN,RAIN,CLOUD,SNOW,STORM,NIGHT='#FFD23F','#4DA3FF','#A8A8A8','#F4F4F4','#B48CFF','#BBD0FF' # NIGHT: clear, after dark
 SKY=[(SUN,(1,8)),(RAIN,(4,6,12)),(SNOW,(5,7,10,11)),(STORM,(9,))] # condition numbers; all others are CLOUD
 DLO=['[WEATHER.DAY_TEMPERATURE_LOW]']+[f'[WEATHER.DAYS.{i}.TEMPERATURE_LOW]' for i in range(1,5)]
 DHI=['[WEATHER.DAY_TEMPERATURE_HIGH]']+[f'[WEATHER.DAYS.{i}.TEMPERATURE_HIGH]' for i in range(1,5)]
@@ -144,9 +144,9 @@ DCO=['[WEATHER.CONDITION]']+[f'[WEATHER.DAYS.{i}.CONDITION_DAY]' for i in range(
 FLO,FHI=DLO[0],DHI[0]
 for i in range(1,5): # clamp works as min and max
     FLO=f'clamp({FLO}, 0 - 200, ({DAYOK(i)} ? {DLO[i]} : {DLO[0]}))';FHI=f'clamp({FHI}, ({DAYOK(i)} ? {DHI[i]} : {DHI[0]}), 200)'
-def sky(v,bar,dim=lambda c:c): # one bar in the colour of the weather
+def sky(v,bar,dim=lambda c:c,day=None): # one bar in the colour of the weather; day: the source that says whether it is light
     body=bar(dim(CLOUD))
-    for c,ids in SKY: body=cond([(' || '.join(f'{v} == {n}' for n in ids),bar(dim(c)))],body)
+    for c,ids in SKY: body=cond([(' || '.join(f'{v} == {n}' for n in ids),cond([(f'!{day}',bar(dim(NIGHT)))],bar(dim(c))) if c==SUN and day else bar(dim(c)))],body)
     return body
 def fcols(a,b,k):
     o=''
@@ -239,6 +239,10 @@ def mx_date(v,pre,at): # three letters, a gap and one or two digits, centred on 
 def mx_time(v,pre,at):
     c=lambda fmt,hf:f'<DigitalClock x="95" y="108" width="266" height="80"><TimeText x="0" y="0" width="266" height="80" format="{fmt}" hourFormat="{hf}" align="CENTER"><BitmapFont family="mtime{v}" size="80"/></TimeText></DigitalClock>'
     return full('mx_time'+v,cond([('[IS_24_HOUR_MODE]',c('hh:mm','24'))],c('h:mm','12')),at,pre)
+# The second: a dot of the grid that goes round the edge. Its place is snapped to the grid, so it only covers a dot that is there.
+# Drawn after the slots, or the battery's dots would hide it.
+SNAP=lambda f,sign:f'3 + 10 * round((220 {sign} 211 * {f}(rad([SECOND] * 6))) / 10)'
+mx_sec=draw('<Ellipse x="0" y="0" width="10" height="10"><Fill color="'+A0+'"/></Ellipse>',0,0,10,10,pre=HIDE+tr('x',SNAP('sin','+'))+tr('y',SNAP('cos','-')))
 matrix=full('matrix',full('mx_bg','<PartImage x="0" y="0" width="456" height="456"><Image resource="matrix_bg"/></PartImage>',pre=HIDE)+awake(mx_date)+awake(mx_time)+full('mx_w',cond([('[WEATHER.IS_AVAILABLE]',text(134,200,188,36,24,M_,WH,'CENTER',tmpl('%s° %s','[WEATHER.TEMPERATURE]',SOON),True))],text(134,200,188,36,24,M_,GY,'CENTER','no weather'))+tap('mx_w',134,196,188,42,WEATHER),pre=HIDE)+tap('mx_date',108,40,240,60,'CALENDAR'))
 # ---------- giant layout: hours above minutes, minutes in the accent colour
 def giant_t(v,pre,at):
@@ -254,6 +258,7 @@ giant=full('giant',date(28)+awake(giant_t)+full('g_rows',brow_w(92,stackrow)+bro
 HOK=lambda i:'[WEATHER.IS_AVAILABLE]' if i==0 else f'[WEATHER.HOURS.{i}.IS_AVAILABLE]'
 HT=['[WEATHER.TEMPERATURE]']+[f'[WEATHER.HOURS.{i}.TEMPERATURE]' for i in range(1,9)]
 HC=['[WEATHER.CONDITION]']+[f'[WEATHER.HOURS.{i}.CONDITION]' for i in range(1,9)]
+HD=['[WEATHER.IS_DAY]']+[f'[WEATHER.HOURS.{i}.IS_DAY]' for i in range(1,9)]
 QLO=QHI=HT[0]
 for i in range(1,9): QLO=f'clamp({QLO}, 0 - 200, ({HOK(i)} ? {HT[i]} : {HT[0]}))';QHI=f'clamp({QHI}, ({HOK(i)} ? {HT[i]} : {HT[0]}), 200)'
 def htrack(x,k): return draw(dline(x,276,x,276-77.2,11,8*k,'#333333' if k==1 else '#1E1E1E'))
@@ -261,7 +266,7 @@ def hchart(a,b,k):
     o='';dim=lambda c:c if k==1 else '#'+''.join(f'{int(int(c[j:j+2],16)*.6):02X}' for j in(1,3,5))
     for i in range(9):
         x=84+i*36;bar=lambda c:draw(dline(x,276,x,275.8,11,9*k,c,tr('endY',f'275.8 - 11 * (1 + round(({HT[i]} - {QLO}) * 6 / ({QHI} - {QLO} + 0.001)))')))
-        o+=cond([(HOK(i),htrack(x,k)+sky(HC[i],bar,dim))])
+        o+=cond([(HOK(i),htrack(x,k)+sky(HC[i],bar,dim,HD[i]))])
     return o
 HL=lambda i:f'round([IS_24_HOUR_MODE] ? ([HOUR_0_23] + {i}) % 24 : ([HOUR_0_23] + {i+11}) % 12 + 1)'
 hlabels=full('h_lab',''.join(cond([(HOK(i),text(66+i*36,283,36,28,20,M_,A0 if i==0 else GY,'CENTER',tmpl('%s',HL(i))))]) for i in range(9)),pre=HIDE)
@@ -374,7 +379,7 @@ slots=slot(1,'left',54,214,144,124,box(144,124,0),TXT+IMG,('HEART_RATE','SHORT_T
  +slot(7,'lower_left',48,313,155,36,box(155,36),TXT,('STEP_COUNT','SHORT_TEXT'),lambda t_:layouts(w=155,h=36,hourly=crow(t_,155,95,WH,'steps',goal_(t_),24,20)))\
  +slot(8,'side',324,166,100,58,box(100,58),TXT,('HEART_RATE','SHORT_TEXT'),lambda t_:layouts(w=100,h=58,giant=stack(t_,100,58,0,0,'bpm')))
 # ---------- settings
-TH=[('red','Red','#FF3B30 #4A1A17 #D6281F #FFFFFF'),('amber','Amber','#FFB020 #4A3508 #FFB020 #000000'),('green','Green','#4BE38A #123F26 #4BE38A #000000'),('blue','Blue','#5AB0FF #16324D #5AB0FF #000000'),('white','White','#F4F4F4 #4A4A4A #F4F4F4 #000000')]
+TH=[('red','Red','#FF3B30 #4A1A17 #D6281F #FFFFFF'),('amber','Amber','#FFB020 #4A3508 #FFB020 #000000'),('green','Green','#4BE38A #123F26 #4BE38A #000000'),('blue','Blue','#5AB0FF #16324D #5AB0FF #000000'),('white','White','#F4F4F4 #4A4A4A #F4F4F4 #000000'),('purple','Purple','#B57BFF #33204F #B57BFF #000000'),('pink','Pink','#FF6FB5 #4A1B33 #FF6FB5 #000000'),('teal','Teal','#2FD6C8 #0D3D39 #2FD6C8 #000000')]
 strings={'app_name':'Dots','set_colour':'Colour','set_layout':'Layout','set_panel':'Panel','set_labels':'Row labels','labels_words':'Words','labels_icons':'Icons','layout_ring':'Ring','layout_modules':'Modules','layout_matrix':'Matrix','layout_giant':'Giant','layout_hourly':'Hourly','preset_everyday':'Everyday','preset_widgets':'Widgets','preset_matrix':'Matrix','preset_giant':'Giant','preset_hourly':'Hourly',
  'slot_lower_left':'Lower left','slot_side':'Side',
  'slot_left':'Left','slot_bottom':'Bottom','slot_middle':'Middle','slot_right':'Right','slot_lower_row':'Lower row','slot_upper_row':'Upper row'}
@@ -388,7 +393,7 @@ for q in PN:
 conf+='</ListConfiguration><ListConfiguration id="labels" displayName="set_labels" defaultValue="words"><ListOption id="words" displayName="labels_words"/><ListOption id="icons" displayName="labels_icons"/></ListConfiguration><Flavors defaultValue="everyday">'
 for f,l in(('everyday','ring'),('widgets','modules'),('matrix','matrix'),('giant','giant'),('hourly','hourly')): conf+=f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="forecast"/><Configuration id="labels" optionId="words"/></Flavor>'
 conf+='</Flavors>'
-xml='<?xml version="1.0" encoding="UTF-8"?>\n<WatchFace width="456" height="456" clipShape="CIRCLE">\n<Metadata key="CLOCK_TYPE" value="DIGITAL"/>\n<Metadata key="PREVIEW_TIME" value="11:24:38"/>\n<UserConfigurations>'+conf+'</UserConfigurations>\n<BitmapFonts>\n'+''.join(fonts)+'</BitmapFonts>\n<Scene backgroundColor="#ff000000">'+lst('layout',[('ring',ring),('modules',modules),('matrix',matrix),('giant',giant),('hourly',hourly)])+slots+'</Scene>\n</WatchFace>\n'
+xml='<?xml version="1.0" encoding="UTF-8"?>\n<WatchFace width="456" height="456" clipShape="CIRCLE">\n<Metadata key="CLOCK_TYPE" value="DIGITAL"/>\n<Metadata key="PREVIEW_TIME" value="11:24:38"/>\n<UserConfigurations>'+conf+'</UserConfigurations>\n<BitmapFonts>\n'+''.join(fonts)+'</BitmapFonts>\n<Scene backgroundColor="#ff000000">'+lst('layout',[('ring',ring),('modules',modules),('matrix',matrix),('giant',giant),('hourly',hourly)])+slots+lst('layout',[('matrix',mx_sec)])+'</Scene>\n</WatchFace>\n'
 from lxml import etree
 doc=etree.fromstring(xml.encode(),etree.XMLParser(remove_blank_text=True,strip_cdata=False));etree.indent(doc,'  ')
 for f in doc.iter('Font','BitmapFont'):

@@ -78,6 +78,7 @@ The watch supplies `[STEP_PERCENT]` (confirmed). The emulator gives 0 for all st
 ## Design rules
 
 - Digital, dense with data, modern. Black background, never a light one.
+- Eight accent colours: red (default), amber, green, blue, white, purple, pink and teal.
 - The accent marks "now" only: live second, today, this hour, heart rate, battery gauge, and the step count once the goal is reached (10,000 if the watch
   does not share its goal; only when Row labels is Words, as the face can't tell which app is in the row). Exception, at Sean's request: Forecast colours each day by its weather
   (yellow sun, blue rain, grey cloud, white snow, purple storm), also in always-on, dimmed. Today is the first column, with its letter in the accent colour.
@@ -114,9 +115,9 @@ These numbers are the built ones and win over the style guide where they differ 
 Weather, rain and the hourly chart are drawn by the face, because there is no default weather provider.
 
 Matrix, Giant and Hourly differ from the first mock-ups in `L.py`:
-- Matrix: all dots sit on a grid at 8 + 10 n. Text sits in holes in the background image (`mhole`). A weather line was added below the time.
+- Matrix: all dots sit on a grid at 8 + 10 n. Text sits in holes in the background image (`mhole`). A weather line was added below the time. The second is a dot of the grid that goes round the edge (`mx_sec`).
 - Giant: draws its battery itself, because slot 2 would cover the minutes. Rows as in Ring, with the label under the value.
-- Hourly: now and eight hours, the most that the watch supplies (the mock-up had ten). Coloured by weather, like Forecast.
+- Hourly: now and eight hours, the most that the watch supplies (the mock-up had ten). Coloured by weather, like Forecast, but clear hours after dark are pale blue.
 
 ## Changing the face
 
