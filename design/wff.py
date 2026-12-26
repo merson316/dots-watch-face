@@ -207,6 +207,7 @@ def sdots(done): return both('steps_d' if done else 'steps_n',lambda a,b,k:field
 steps=cond([('[STEP_GOAL] > 0',full('st_ok',cond([('[STEP_PERCENT] >= 100',sdots(True))],sdots(False))+cap(tmpl('goal %s%%','[STEP_PERCENT]'))))],NODATA('st_none',lambda a,b,k:draw(''.join(dline(72,226+r*16,72+112.2,226+r*16,16,12*k,'#333333' if k==1 else '#1E1E1E') for r in range(5)))))
 # ---------- tap areas: the face draws these parts itself, so they need their own action. Slots bring theirs.
 WEATHER='com.google.android.apps.weather/com.google.android.wearable.weather.pixel.ui.activity.WeatherActivity' # Pixel Watch; WFF has no weather shortcut
+HEALTH='com.fitbit.FitbitMobile/com.google.android.wearable.fitbit.mainapp.today.TodayMainActivity' # Pixel Watch: what the watch's own steps slot opens
 def tap(name,x,y,w,h,target): return f'<PartDraw name="tap_{name}" x="{x}" y="{y}" width="{w}" height="{h}"><Launch target="{target}"/><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="#00000000"/></Rectangle></PartDraw>'
 def ptap(name,target): return tap(name,54,206,144,130,target)
 # ---------- ring layout
@@ -243,7 +244,7 @@ RR=217 # radius of the seconds ring: as wide as fits, with the 15 px second dot 
 ICONS='[UNREAD_NOTIFICATION_COUNT] > 0'
 gap=cond([(ICONS,draw('<Rectangle x="0" y="0" width="68" height="38"><Fill color="#000000"/></Rectangle>',194,418,68,38))])
 seconds=full('seconds',draw(darc(228,228,RR,60,359.5,8,'#333333'))+draw(darc(228,228,RR,60,1,8,WH,tr('endAngle','[SECOND] * 6 + 1')))+draw(dot(228,228-RR,15,A0),attr=' pivotX="0.5" pivotY="0.5"',pre=tr('angle','[SECOND] * 6'))+gap,pre=HIDE)
-ring=full('ring',seconds+date(49)+clock(98)+grp('panel',0,4,456,456,lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER))),('forecast',full('p_forecast',forecast+ptap('forecast',WEATHER))),('rain',full('p_rain',rain+ptap('rain',WEATHER))),('steps',full('p_steps',steps))]))+full('ring_rows',brow_w(210)+brow_r(245)+tap('weather',203,208,186,68,WEATHER),pre=HIDE))
+ring=full('ring',seconds+date(49)+clock(98)+grp('panel',0,4,456,456,lst('panel',[('month',full('p_month',month+ptap('month','CALENDAR'))),('day',full('p_day',day+ptap('day','CALENDAR'))),('moon',full('p_moon',moon_+ptap('moon',WEATHER))),('hours',full('p_hours',hrs+ptap('hours',WEATHER))),('forecast',full('p_forecast',forecast+ptap('forecast',WEATHER))),('rain',full('p_rain',rain+ptap('rain',WEATHER))),('steps',full('p_steps',steps+ptap('steps',HEALTH)))]))+full('ring_rows',brow_w(210)+brow_r(245)+tap('weather',203,208,186,68,WEATHER),pre=HIDE))
 # ---------- modules layout
 def dateline(n,y): # date and temperature
     b=lambda body,c=WH:text(78,y,300,34,25,M_,c,'CENTER',body)

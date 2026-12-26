@@ -2943,6 +2943,12 @@
                       </Group>
                     </Default>
                   </Condition>
+                  <PartDraw name="tap_steps" x="54" y="206" width="144" height="130">
+                    <Launch target="com.fitbit.FitbitMobile/com.google.android.wearable.fitbit.mainapp.today.TodayMainActivity"/>
+                    <Rectangle x="0" y="0" width="144" height="130">
+                      <Fill color="#00000000"/>
+                    </Rectangle>
+                  </PartDraw>
                 </Group>
               </ListOption>
             </ListConfiguration>

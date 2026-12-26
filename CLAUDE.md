@@ -34,7 +34,7 @@ Fixed after that test, and confirmed on the emulator:
 
 Tap areas (`tap` in `wff.py`): the face draws the weather rows and panels itself, so each has its own `Launch`.
 Weather rows, Hours, Moon and the Modules date line open the Pixel weather app by its component name, because WFF has no weather shortcut.
-Month and Day use the `CALENDAR` shortcut. The emulator has neither app: the log showed the right targets. When testing taps, wake the
+Month and Day use the `CALENDAR` shortcut. Steps opens the health app's Today screen, also by component name (read from Sean's watch). The emulator has neither app: the log showed the right targets. When testing taps, wake the
 screen first, and note that HOME or BACK on the face opens the launcher.
 
 System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulator (that shows them all at 6 o'clock, over the ring):

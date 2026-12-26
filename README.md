@@ -45,7 +45,7 @@ It is a throwaway key with its password in the build file. Make a new, private k
 - [ ] The seconds ring and battery gauge draw as separate round dots.
 - [ ] The time, date and panel stay in place, thinner and dimmer, in always-on.
 - [ ] The rows are easy enough to tap on the wrist.
-- [ ] Weather rows, Hours, Moon and the Modules date line open the weather app. Month and Day open the calendar.
+- [ ] Weather rows, Hours, Moon and the Modules date line open the weather app. Month and Day open the calendar. Steps opens the health app.
 
 If the face does not appear, or something looks wrong, this log helps:
 
