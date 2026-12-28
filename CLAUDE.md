@@ -58,6 +58,8 @@ Confirmed on the watch: Forecast matches the weather app with the right day lett
 dots after the time have not come back.
 
 Checked on the watch on 2026-12-28, awake: Giant and Hourly draw correctly, with live weather.
+When a layout is picked, the watch first sends a stand-in value. Hourly then showed the steps without "steps" until the number changed.
+`HASIC` in `face/slots.py` fixes that: the label now shows up by itself (confirmed on the watch).
 
 Live weather and the Hours caption (coldest to warmest) work on the watch. Taps and the rain timing work too. Taps open the front page of the weather app: it
 has no other screen that a face can open, and `Launch` can't pass a place within an app.

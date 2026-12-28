@@ -5411,7 +5411,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c239_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c239_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c239_0">
                               <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
@@ -5435,7 +5435,7 @@
                 </PartDraw>
                 <Condition>
                   <Expressions>
-                    <Expression name="c242_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                    <Expression name="c242_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                   </Expressions>
                   <Compare expression="c242_0">
                     <Group name="d_i" x="0" y="0" width="144" height="124">
@@ -5558,7 +5558,7 @@
                               <Default>
                                 <Condition>
                                   <Expressions>
-                                    <Expression name="c246_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                                    <Expression name="c246_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                                   </Expressions>
                                   <Compare expression="c246_0">
                                     <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
@@ -5582,7 +5582,7 @@
                       </PartDraw>
                       <Condition>
                         <Expressions>
-                          <Expression name="c249_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                          <Expression name="c249_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                         </Expressions>
                         <Compare expression="c249_0">
                           <Group name="d_i" x="0" y="0" width="144" height="124">
@@ -5699,7 +5699,7 @@
                               <Default>
                                 <Condition>
                                   <Expressions>
-                                    <Expression name="c253_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                                    <Expression name="c253_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                                   </Expressions>
                                   <Compare expression="c253_0">
                                     <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
@@ -5723,7 +5723,7 @@
                       </PartDraw>
                       <Condition>
                         <Expressions>
-                          <Expression name="c256_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                          <Expression name="c256_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                         </Expressions>
                         <Compare expression="c256_0">
                           <Group name="d_i" x="0" y="0" width="144" height="124">
@@ -5849,7 +5849,7 @@
                               <Default>
                                 <Condition>
                                   <Expressions>
-                                    <Expression name="c261_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                                    <Expression name="c261_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                                   </Expressions>
                                   <Compare expression="c261_0">
                                     <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
@@ -5873,7 +5873,7 @@
                       </PartDraw>
                       <Condition>
                         <Expressions>
-                          <Expression name="c264_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                          <Expression name="c264_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                         </Expressions>
                         <Compare expression="c264_0">
                           <Group name="d_i" x="0" y="0" width="144" height="124">
@@ -5990,7 +5990,7 @@
                               <Default>
                                 <Condition>
                                   <Expressions>
-                                    <Expression name="c268_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                                    <Expression name="c268_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                                   </Expressions>
                                   <Compare expression="c268_0">
                                     <PartImage x="58" y="94" width="26" height="26" tintColor="#A8A8A8">
@@ -6014,7 +6014,7 @@
                       </PartDraw>
                       <Condition>
                         <Expressions>
-                          <Expression name="c271_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                          <Expression name="c271_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                         </Expressions>
                         <Compare expression="c271_0">
                           <Group name="d_i" x="0" y="0" width="144" height="124">
@@ -6512,7 +6512,7 @@
                   <Default>
                     <Condition>
                       <Expressions>
-                        <Expression name="c291_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                        <Expression name="c291_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                       </Expressions>
                       <Compare expression="c291_0">
                         <Group name="b_i" x="0" y="0" width="248" height="54">
@@ -6566,7 +6566,7 @@
                   <Default>
                     <Condition>
                       <Expressions>
-                        <Expression name="c293_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                        <Expression name="c293_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                       </Expressions>
                       <Compare expression="c293_0">
                         <Group name="b_i" x="0" y="0" width="248" height="54">
@@ -6615,7 +6615,7 @@
                   <Default>
                     <Condition>
                       <Expressions>
-                        <Expression name="c289_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                        <Expression name="c289_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                       </Expressions>
                       <Compare expression="c289_0">
                         <Group name="b_i" x="0" y="0" width="248" height="54">
@@ -6680,7 +6680,7 @@
                   <Default>
                     <Condition>
                       <Expressions>
-                        <Expression name="c295_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                        <Expression name="c295_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                       </Expressions>
                       <Compare expression="c295_0">
                         <Group name="c_ic" x="0" y="0" width="100" height="100">
@@ -6930,7 +6930,7 @@
                     <Group name="stack" x="0" y="0" width="100" height="100">
                       <Condition>
                         <Expressions>
-                          <Expression name="c299_0"><![CDATA[[COMPLICATION.TITLE] == null && [COMPLICATION.MONOCHROMATIC_IMAGE] != null && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
+                          <Expression name="c299_0"><![CDATA[[COMPLICATION.TITLE] == null && ([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0) && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
                         </Expressions>
                         <Compare expression="c299_0">
                           <Group name="labels_hit" x="0" y="0" width="456" height="456">
@@ -6974,7 +6974,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c300_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c300_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c300_0">
                               <Group name="labels" x="0" y="0" width="100" height="68">
@@ -7034,7 +7034,7 @@
                     <Group name="stack" x="0" y="0" width="100" height="100">
                       <Condition>
                         <Expressions>
-                          <Expression name="c302_0"><![CDATA[[COMPLICATION.TITLE] == null && [COMPLICATION.MONOCHROMATIC_IMAGE] != null && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
+                          <Expression name="c302_0"><![CDATA[[COMPLICATION.TITLE] == null && ([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0) && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
                         </Expressions>
                         <Compare expression="c302_0">
                           <Group name="labels_hit" x="0" y="0" width="456" height="456">
@@ -7078,7 +7078,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c303_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c303_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c303_0">
                               <Group name="labels" x="0" y="0" width="100" height="68">
@@ -7147,7 +7147,7 @@
                     <Group name="stack" x="0" y="0" width="100" height="100">
                       <Condition>
                         <Expressions>
-                          <Expression name="c306_0"><![CDATA[[COMPLICATION.TITLE] == null && [COMPLICATION.MONOCHROMATIC_IMAGE] != null && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
+                          <Expression name="c306_0"><![CDATA[[COMPLICATION.TITLE] == null && ([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0) && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
                         </Expressions>
                         <Compare expression="c306_0">
                           <Group name="labels_hit" x="0" y="0" width="456" height="456">
@@ -7191,7 +7191,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c307_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c307_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c307_0">
                               <Group name="labels" x="0" y="0" width="100" height="68">
@@ -7251,7 +7251,7 @@
                     <Group name="stack" x="0" y="0" width="100" height="100">
                       <Condition>
                         <Expressions>
-                          <Expression name="c309_0"><![CDATA[[COMPLICATION.TITLE] == null && [COMPLICATION.MONOCHROMATIC_IMAGE] != null && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
+                          <Expression name="c309_0"><![CDATA[[COMPLICATION.TITLE] == null && ([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0) && ([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100)]]></Expression>
                         </Expressions>
                         <Compare expression="c309_0">
                           <Group name="labels_hit" x="0" y="0" width="456" height="456">
@@ -7295,7 +7295,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c310_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c310_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c310_0">
                               <Group name="labels" x="0" y="0" width="100" height="68">
@@ -7357,7 +7357,7 @@
                   <Default>
                     <Condition>
                       <Expressions>
-                        <Expression name="c316_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                        <Expression name="c316_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                       </Expressions>
                       <Compare expression="c316_0">
                         <Group name="c_ic" x="0" y="0" width="100" height="100">
@@ -7387,7 +7387,7 @@
               <Group name="stack" x="0" y="0" width="100" height="100">
                 <Condition>
                   <Expressions>
-                    <Expression name="c313_0"><![CDATA[[COMPLICATION.TITLE] == null && [COMPLICATION.MONOCHROMATIC_IMAGE] != null && (([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100) || ([STEP_GOAL] <= 0 && (textLength([COMPLICATION.TEXT]) >= 6 || (textLength([COMPLICATION.TEXT]) == 5 && !(subText([COMPLICATION.TEXT], 1, 2) == "," || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == ".")))))]]></Expression>
+                    <Expression name="c313_0"><![CDATA[[COMPLICATION.TITLE] == null && ([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0) && (([STEP_GOAL] > 0 && [STEP_PERCENT] >= 100) || ([STEP_GOAL] <= 0 && (textLength([COMPLICATION.TEXT]) >= 6 || (textLength([COMPLICATION.TEXT]) == 5 && !(subText([COMPLICATION.TEXT], 1, 2) == "," || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == " " || subText([COMPLICATION.TEXT], 1, 2) == ".")))))]]></Expression>
                   </Expressions>
                   <Compare expression="c313_0">
                     <Group name="labels_hit" x="0" y="0" width="456" height="456">
@@ -7431,7 +7431,7 @@
                   <Default>
                     <Condition>
                       <Expressions>
-                        <Expression name="c314_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                        <Expression name="c314_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                       </Expressions>
                       <Compare expression="c314_0">
                         <Group name="labels" x="0" y="0" width="100" height="68">
@@ -7535,7 +7535,7 @@
                 <Default>
                   <Condition>
                     <Expressions>
-                      <Expression name="c318_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                      <Expression name="c318_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                     </Expressions>
                     <Compare expression="c318_0">
                       <Group name="labels" x="0" y="0" width="186" height="36">
@@ -7604,7 +7604,7 @@
                 <Default>
                   <Condition>
                     <Expressions>
-                      <Expression name="c320_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                      <Expression name="c320_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                     </Expressions>
                     <Compare expression="c320_0">
                       <Group name="labels" x="0" y="0" width="186" height="36">
@@ -7685,7 +7685,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c322_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c322_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c322_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -7754,7 +7754,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c324_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c324_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c324_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -7829,7 +7829,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c326_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c326_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c326_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -7898,7 +7898,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c328_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c328_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c328_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -7982,7 +7982,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c331_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c331_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c331_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8051,7 +8051,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c333_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c333_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c333_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8126,7 +8126,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c335_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c335_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c335_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8195,7 +8195,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c337_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c337_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c337_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8278,7 +8278,7 @@
                 <Default>
                   <Condition>
                     <Expressions>
-                      <Expression name="c341_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                      <Expression name="c341_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                     </Expressions>
                     <Compare expression="c341_0">
                       <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8380,7 +8380,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c344_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c344_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c344_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8476,7 +8476,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c347_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c347_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c347_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8581,7 +8581,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c351_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c351_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c351_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8677,7 +8677,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c354_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c354_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c354_0">
                             <Group name="labels" x="0" y="0" width="186" height="36">
@@ -8781,7 +8781,7 @@
                 <Default>
                   <Condition>
                     <Expressions>
-                      <Expression name="c358_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                      <Expression name="c358_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                     </Expressions>
                     <Compare expression="c358_0">
                       <Group name="labels" x="0" y="0" width="155" height="36">
@@ -8883,7 +8883,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c361_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c361_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c361_0">
                             <Group name="labels" x="0" y="0" width="155" height="36">
@@ -8979,7 +8979,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c364_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c364_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c364_0">
                             <Group name="labels" x="0" y="0" width="155" height="36">
@@ -9084,7 +9084,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c368_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c368_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c368_0">
                             <Group name="labels" x="0" y="0" width="155" height="36">
@@ -9180,7 +9180,7 @@
                       <Default>
                         <Condition>
                           <Expressions>
-                            <Expression name="c371_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                            <Expression name="c371_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                           </Expressions>
                           <Compare expression="c371_0">
                             <Group name="labels" x="0" y="0" width="155" height="36">
@@ -9283,7 +9283,7 @@
                   <Default>
                     <Condition>
                       <Expressions>
-                        <Expression name="c374_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                        <Expression name="c374_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                       </Expressions>
                       <Compare expression="c374_0">
                         <Group name="labels" x="0" y="0" width="100" height="58">
@@ -9341,7 +9341,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c376_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c376_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c376_0">
                               <Group name="labels" x="0" y="0" width="100" height="58">
@@ -9393,7 +9393,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c378_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c378_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c378_0">
                               <Group name="labels" x="0" y="0" width="100" height="58">
@@ -9454,7 +9454,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c381_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c381_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c381_0">
                               <Group name="labels" x="0" y="0" width="100" height="58">
@@ -9506,7 +9506,7 @@
                         <Default>
                           <Condition>
                             <Expressions>
-                              <Expression name="c383_0"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+                              <Expression name="c383_0"><![CDATA[([COMPLICATION.MONOCHROMATIC_IMAGE] != null && [MINUTE] >= 0)]]></Expression>
                             </Expressions>
                             <Compare expression="c383_0">
                               <Group name="labels" x="0" y="0" width="100" height="58">

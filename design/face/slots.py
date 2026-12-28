@@ -4,6 +4,10 @@ from .kit import A0, A1, A2, A3, B_, GY, HIDE, M_, WH, btext, cond, darc, dline,
 
 # ---------- complications
 TX, TI, IC = "[COMPLICATION.TEXT]", "[COMPLICATION.TITLE]", "[COMPLICATION.MONOCHROMATIC_IMAGE]"
+# Does the app send an icon? When a layout is picked, the watch first sends a stand-in value, then the real one. On a Pixel Watch 5 the
+# steps label stayed away until the number changed: it seems that the face does not look again when only the icon is new. The minute is
+# always true, and is there to make it look again.
+HASIC = f"({IC} != null && [MINUTE] >= 0)"
 VAL = {
     "SHORT_TEXT": TX,
     "RANGED_VALUE": f"{TX} != null ? {TX} : round([COMPLICATION.RANGED_VALUE_VALUE])",
@@ -68,7 +72,7 @@ def crow(t_, w, split, col, word, hit=None, zv=27, zl=22):  # value + label row,
         "labels", 0, 0, w, 36, lst("labels", [("words", grp("named", 0, 0, w, 36, named)), ("icons", row_("vi", img(split, 7, 22, GY)))])
     )
     return cond(
-        [(f"{TI} != null", words("vt", S(TI)))], cond([(f"{IC} != null", icon_)], text(6, 0, w - 6, 36, zv, B_, col, "START", SV(t_), True))
+        [(f"{TI} != null", words("vt", S(TI)))], cond([(f"{HASIC}", icon_)], text(6, 0, w - 6, 36, zv, B_, col, "START", SV(t_), True))
     )
 
 
@@ -77,7 +81,7 @@ def label(x, y, w, h, z, al, word, s=24):  # title, else the word for the defaul
     im = img(ix, y + 2, s, GY)
     t = lambda b: text(x, y, w, h, z, M_, GY, al, b, True, True)
     named = grp("labels", 0, 0, x + w, y + h, lst("labels", [("words", t(word)), ("icons", im)])) if word else im
-    return cond([(f"{TI} != null", t(S(TI)))], cond([(f"{IC} != null", named)]))
+    return cond([(f"{TI} != null", t(S(TI)))], cond([(f"{HASIC}", named)]))
 
 
 def hitcol(hit, f, c):  # the accent at the goal, but only where the row says "steps": the face can't tell which app is in the slot
@@ -85,7 +89,7 @@ def hitcol(hit, f, c):  # the accent at the goal, but only where the row says "s
         cond(
             [
                 (
-                    f"{TI} == null && {IC} != null && ({hit})",
+                    f"{TI} == null && {HASIC} && ({hit})",
                     grp("labels_hit", 0, 0, 456, 456, lst("labels", [("words", f(A0)), ("icons", f(c))])),
                 )
             ],
@@ -165,10 +169,10 @@ def s1(t_):  # 144 x 124, centre x 72
         ],
         text(4, 18, 136, 48, 36, B_, A0, "CENTER", SV(t_), True),
     )
-    lab = cond([(f"{TI} != null", text(0, 88, 144, 34, 24, M_, GY, "CENTER", S(TI), True, True)), (f"{IC} != null", img(58, 94, 26, GY))])
+    lab = cond([(f"{TI} != null", text(0, 88, 144, 34, 24, M_, GY, "CENTER", S(TI), True, True)), (f"{HASIC}", img(58, 94, 26, GY))])
     mod = cond(
         [
-            (f"{IC} != null", grp("d_i", 0, 0, 144, 124, img(56, 20, 32, A3) + text(22, 58, 100, 42, 32, B_, A3, "CENTER", SV(t_), True))),
+            (f"{HASIC}", grp("d_i", 0, 0, 144, 124, img(56, 20, 32, A3) + text(22, 58, 100, 42, 32, B_, A3, "CENTER", SV(t_), True))),
             (
                 f"{TI} != null",
                 grp(
@@ -217,7 +221,7 @@ def circ(t_, word=None):  # 100 x 100
                     ),
                 ),
                 (
-                    f"{IC} != null",
+                    f"{HASIC}",
                     grp(
                         "c_ic",
                         0,
@@ -264,7 +268,7 @@ def bottom(
                         text(20, 9, 112, 36, 26, B_, c, "END", S(v), True) + text(142, 9, 92, 36, 22, M_, GY, "START", S(TI), True, True),
                     ),
                 ),
-                (f"{IC} != null", grp("b_i", 0, 0, 248, 54, text(20, 9, 112, 36, 26, B_, c, "END", S(v), True) + img(142, 15, 24, GY))),
+                (f"{HASIC}", grp("b_i", 0, 0, 248, 54, text(20, 9, 112, 36, 26, B_, c, "END", S(v), True) + img(142, 15, 24, GY))),
             ],
             text(20, 9, 208, 36, 26, B_, c, "CENTER", S(v), True),
         )
