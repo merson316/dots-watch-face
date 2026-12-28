@@ -22,12 +22,10 @@ strings = {
     "labels_icons": "Icons",
     "layout_ring": "Ring",
     "layout_modules": "Modules",
-    "layout_matrix": "Matrix",
     "layout_giant": "Giant",
     "layout_hourly": "Hourly",
     "preset_everyday": "Everyday",
     "preset_widgets": "Widgets",
-    "preset_matrix": "Matrix",
     "preset_giant": "Giant",
     "preset_hourly": "Hourly",
     "slot_lower_left": "Lower left",
@@ -44,13 +42,13 @@ for i, n, c in TH:
     strings["colour_" + i] = n
     conf += f'<ColorOption id="{i}" displayName="colour_{i}" colors="{c}"/>'
 # Only one setting may list complicationSlotIds: Wear OS 7 rejects the whole face if Layout and Panel both do.
-conf += '</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel labels" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/><ListOption id="matrix" displayName="layout_matrix" icon="icon_matrix" childSettingIds="labels" complicationSlotIds="1 2 3 4"/><ListOption id="giant" displayName="layout_giant" icon="icon_giant" childSettingIds="labels" complicationSlotIds="4 8"/><ListOption id="hourly" displayName="layout_hourly" icon="icon_hourly" childSettingIds="labels" complicationSlotIds="2 5 7"/></ListConfiguration>'
+conf += '</ColorConfiguration><ListConfiguration id="layout" displayName="set_layout" defaultValue="ring"><ListOption id="ring" displayName="layout_ring" icon="icon_ring" childSettingIds="panel labels" complicationSlotIds="1 2 5 6"/><ListOption id="modules" displayName="layout_modules" icon="icon_modules" complicationSlotIds="1 2 3 4"/><ListOption id="giant" displayName="layout_giant" icon="icon_giant" childSettingIds="labels" complicationSlotIds="4 8"/><ListOption id="hourly" displayName="layout_hourly" icon="icon_hourly" childSettingIds="labels" complicationSlotIds="2 5 7"/></ListConfiguration>'
 conf += '<ListConfiguration id="panel" displayName="set_panel" defaultValue="forecast">'
 for q in PN:
     k = q.lower()
     strings["panel_" + k] = q
     conf += f'<ListOption id="{k}" displayName="panel_{k}" icon="icon_panel_{k}"/>'
 conf += '</ListConfiguration><ListConfiguration id="labels" displayName="set_labels" defaultValue="words"><ListOption id="words" displayName="labels_words"/><ListOption id="icons" displayName="labels_icons"/></ListConfiguration><Flavors defaultValue="everyday">'
-for f, l in (("everyday", "ring"), ("widgets", "modules"), ("matrix", "matrix"), ("giant", "giant"), ("hourly", "hourly")):
+for f, l in (("everyday", "ring"), ("widgets", "modules"), ("giant", "giant"), ("hourly", "hourly")):
     conf += f'<Flavor id="{f}" displayName="preset_{f}" icon="icon_{l}"><Configuration id="accent" optionId="red"/><Configuration id="layout" optionId="{l}"/><Configuration id="panel" optionId="forecast"/><Configuration id="labels" optionId="words"/></Flavor>'
 conf += "</Flavors>"

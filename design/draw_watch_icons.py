@@ -11,7 +11,7 @@ def bar(c): c.set_source_rgb(1,1,1);c.set_line_cap(C.LINE_CAP_ROUND);c.set_line_
 def glance(c):
     c.set_source_rgb(.29,.31,.37);c.arc(228,411,29,0,7);c.fill();c.set_source_rgb(.37,.55,1);c.arc(228,411,22,0,7);c.fill()
 low=dict(DEF);low['2']=('RANGED_VALUE',dict(TEXT='9',RANGED_VALUE_VALUE=9,RANGED_VALUE_MIN=0,RANGED_VALUE_MAX=100))
-cases=[('ring',{},()),('ring',dict(unread=1),(bar,)),('ring',{},(status,)),('ring',dict(unread=1),(status,bar)),('ring',dict(battery=9,comp=low),()),('modules',dict(unread=1,battery=9,comp=low),(status,bar))]+[(l,{},(glance,)) for l in('ring','modules','matrix','giant','hourly')]
+cases=[('ring',{},()),('ring',dict(unread=1),(bar,)),('ring',{},(status,)),('ring',dict(unread=1),(status,bar)),('ring',dict(battery=9,comp=low),()),('modules',dict(unread=1,battery=9,comp=low),(status,bar))]+[(l,{},(glance,)) for l in('ring','modules','giant','hourly')]
 s=C.ImageSurface(C.FORMAT_ARGB32,3*470,4*470);c=C.Context(s);c.set_source_rgb(.35,.35,.35);c.paint()
 for i,(l,k,icons) in enumerate(cases):
     r=R(X,n,dict(accent='red',layout=l,panel='month'),**{'comp':DEF,**k})

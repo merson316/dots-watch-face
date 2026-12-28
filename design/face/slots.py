@@ -111,18 +111,6 @@ def stack(t_, w, h, x, y, word, hit=None):  # Giant: value above label
     )
 
 
-def mdots(
-    t_, w, h, cx, y, fam, most, size, word, col, ly, hit=None
-):  # Matrix: value in dots, or in letters when it is too long, above a label
-    bw = 2 * min(cx, w - cx)
-    tw = min(bw, 108)  # letters: no wider than the hole for the label, so that slots 1 and 3 stay apart
-    val = lambda c: cond(
-        [(upto(t_, most), btext(cx - bw // 2, y, bw, size, size, fam, SV(t_), c, True))],
-        text(cx - tw // 2, y + (size - 36) // 2, tw, 36, 26, B_, c, "CENTER", SV(t_), True, minsize=16),
-    )
-    return grp("mdots", 0, 0, w, h, hitcol(hit, val, col) + label(cx - 50, ly, 100, 28, 20, "CENTER", word))
-
-
 NUM = {"RANGED_VALUE": "round([COMPLICATION.RANGED_VALUE_VALUE])", "GOAL_PROGRESS": "round([COMPLICATION.GOAL_PROGRESS_VALUE])"}
 
 
@@ -167,7 +155,6 @@ def s1(t_):  # 144 x 124, centre x 72
         return layouts(
             grp("if_panel", 0, 0, 144, 124, lst("panel", [("complication", grp("big_i", 0, 0, 144, 124, imgbody(t_, 42, 20, 60, A0)))])),
             grp("disc", 0, 0, 144, 124, disc + imgbody(t_, 46, 40, 52, A3)),
-            matrix=grp("mx_i", 0, 0, 144, 124, imgbody(t_, 50, 30, 48, A0)),
         )
     ln = lambda n: upto(t_, n)
     num = cond(
@@ -200,7 +187,6 @@ def s1(t_):  # 144 x 124, centre x 72
     return layouts(
         grp("if_panel", 0, 0, 144, 124, lst("panel", [("complication", grp("big_n", 0, 5, 144, 119, num + lab))])),
         grp("disc", 0, 0, 144, 124, disc + mod),
-        matrix=mdots(t_, 144, 124, 74, 24, "mid", 3, 60, "bpm", A0, 82),
     )
 
 
@@ -211,11 +197,6 @@ def circ(t_, word=None):  # 100 x 100
         else dict(giant=imgbody(t_, 19, 18, 40, WH))
         if word
         else {}
-    )
-    side["matrix"] = (
-        grp("mx_ci", 0, 0, 100, 100, imgbody(t_, 30, 18, 40, WH))
-        if t_ in IMG
-        else mdots(t_, 100, 100, 50, 23, "half", 5, 30, word, WH, 66, goal_(t_) if word else None)
     )
     disc = draw(oval(50, 50, 50, "#1E1E20"), 0, 0, 100, 100)
     if t_ in IMG:
@@ -291,7 +272,6 @@ def bottom(
             w=248,
             h=72,
             hourly=grp("b_h", 0, 8, 248, 54, row(WH)),
-            matrix=grp("b_x", 0, 8, 248, 54, row(WH)),
             r_=grp("b_r", 0, 8, 248, 54, row(WH)),
             m=grp("b_m", 0, 0, 248, 54, pill + row(WH)),
         )
@@ -327,35 +307,10 @@ def bottom(
         )
 
     ringv = lambda n_: grp(n_, 0, 18, 248, 54, g(56, 10, 15, 10, A0, A1) + val(44, 19, 160, 35, 25, B_, WH, "CENTER", " low"))
-    # Matrix: dots at 8 + 10 n of the face, 23 of them for the gauge
-    mt = lambda c: cond(
-        [(bare if t_ == "RANGED_VALUE" else "1 == 2", btext(4, -2, 240, 60, 60, "mid", tmpl("%s%%", TX), c, True))],
-        cond(
-            [(f"textLength({'(' + v + ')'}) <= 5", btext(4, -2, 240, 60, 60, "mid", S(v), c, True))],
-            text(4, 10, 240, 36, 26, B_, c, "CENTER", S(v), True),
-        ),
-    )
-    mbar = draw(
-        dline(14, 68, 234.1, 68, 10, 8, "#555555")
-        + dline(14, 68, 14.1, 68, 10, 8, "#FFFFFF", tr("endX", f"14.1 + (clamp(round({FR[t_]} * 23), 1, 23) - 1) * 10")),
-        0,
-        0,
-        248,
-        72,
-    )
-    mxv = grp(
-        "g_x",
-        0,
-        0,
-        248,
-        72,
-        (cond([(f"{batt}", cond([(LOW, mt(A0))], mt("#B4B4B4")))], mt("#B4B4B4")) if t_ == "RANGED_VALUE" else mt("#B4B4B4")) + mbar,
-    )
     return layouts(
         w=248,
         h=72,
         hourly=ringv("g_h"),
-        matrix=mxv,
         r_=ringv("g_r"),
         m=grp("g_m", 0, 0, 248, 54, pill + g(38, 27, 12, 9, WH, "#4B4B4E") + val(160, 9, 76, 36, 27, B_, WH, "START", "")),
     )

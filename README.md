@@ -1,8 +1,8 @@
 # Dots
 
-A digital watch face for Wear OS 7, drawn in dots. One face, five layouts, eight colours.
+A digital watch face for Wear OS 7, drawn in dots. One face, four layouts, eight colours.
 
-![The five layouts: Ring, Modules, Matrix, Giant and Hourly](docs/images/layouts.png)
+![The four layouts: Ring, Modules, Giant and Hourly](docs/images/layouts.png)
 
 It is made with Google's [Watch Face Format](https://developer.android.com/training/wearables/wff) version 5: XML and images, with no app code.
 
@@ -12,7 +12,6 @@ It is made with Google's [Watch Face Format](https://developer.android.com/train
 |---|---|
 | **Ring** | Seconds around the edge, a panel of your choice on the left, and weather, steps and heart rate on the right |
 | **Modules** | The time in a pill, with four slots for your apps below it |
-| **Matrix** | Everything on one grid of dots, with the seconds going round the edge |
 | **Giant** | Hours and minutes as large as they fit |
 | **Hourly** | Temperatures for this hour and the next eight, coloured by weather |
 
@@ -35,7 +34,7 @@ It is made with Google's [Watch Face Format](https://developer.android.com/train
 
 Thinner, dimmer dots, and only the time, the date and the panel or chart.
 
-![The five layouts in always-on](docs/images/always-on.png)
+![The four layouts in always-on](docs/images/always-on.png)
 
 The pictures are from the Wear OS emulator, with sample weather and activity data.
 

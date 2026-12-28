@@ -1,7 +1,6 @@
-"""Everything drawn as an image: dot fonts, columns, rows, moon and the Matrix background."""
+"""Everything drawn as an image: dot fonts, columns, rows and the moon."""
 
 import cairosvg
-import math
 import os
 from L import D as DG, moon, path
 
@@ -91,77 +90,6 @@ def bfont(name, chars, p, h, d, col):
 bfont("time", "0123456789:", 13, 92, 11, "#F4F4F4")
 bfont("time_dim", "0123456789:", 13, 92, 7, "#C4C4C4")
 bfont("big", "".join(G), 12, 84, 10.5, "#FFFFFF")
-# 3 x 5 letters for Matrix, on its grid of 10 px, and at half size
-G5 = {
-    k: v.split()
-    for k, v in {
-        "0": "111 101 101 101 111",
-        "1": "010 110 010 010 111",
-        "2": "111 001 111 100 111",
-        "3": "111 001 111 001 111",
-        "4": "101 101 111 001 001",
-        "5": "111 100 111 001 111",
-        "6": "111 100 111 101 111",
-        "7": "111 001 001 010 010",
-        "8": "111 101 111 101 111",
-        "9": "111 101 111 001 111",
-        " ": "00 00 00 00 00",
-        ":": "0 1 0 1 0",
-        ".": "0 0 0 0 1",
-        ",": "00 00 00 01 10",
-        "-": "000 000 111 000 000",
-        "%": "101 001 010 100 101",
-        "°": "11 11 00 00 00",
-        "/": "001 001 010 100 100",
-        "+": "000 010 111 010 000",
-        "A": "010 101 111 101 101",
-        "B": "110 101 110 101 110",
-        "C": "011 100 100 100 011",
-        "D": "110 101 101 101 110",
-        "E": "111 100 110 100 111",
-        "F": "111 100 110 100 100",
-        "G": "011 100 101 101 011",
-        "H": "101 101 111 101 101",
-        "I": "111 010 010 010 111",
-        "J": "001 001 001 101 010",
-        "K": "101 101 110 101 101",
-        "L": "100 100 100 100 111",
-        "M": "101 111 111 101 101",
-        "N": "110 101 101 101 101",
-        "O": "010 101 101 101 010",
-        "P": "110 101 110 100 100",
-        "Q": "010 101 101 110 011",
-        "R": "110 101 110 101 101",
-        "S": "011 100 010 001 110",
-        "T": "111 010 010 010 010",
-        "U": "101 101 101 101 111",
-        "V": "101 101 101 101 010",
-        "W": "101 101 111 111 101",
-        "X": "101 101 010 101 101",
-        "Y": "101 101 010 010 010",
-        "Z": "111 001 010 100 111",
-    }.items()
-}
-
-
-def bfont5(name, chars, p, d, col):
-    s = f'    <BitmapFont name="{name}">\n'
-    h = 6 * p
-    for ch in chars:
-        g = G5[ch]
-        w = (len(g[0]) + 1) * p
-        n = f"{name}_{RN.get(ch, ch.lower())}"
-        png(n, w, h, path([(p + c * p, p + q * p) for q, l in enumerate(g) for c, b in enumerate(l) if b == "1"], col, d))
-        s += f'      <Character name="{ch}" resource="{n}" width="{w}" height="{h}"/>\n'
-    fonts.append(s + "    </BitmapFont>\n")
-
-
-DAYCH = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"  # all letters: the day may come in the watch's language
-bfont5("mid", "".join(G5), 10, 8.5, "#F4F4F4")
-bfont5("mid_dim", DAYCH, 10, 5, "#8A8A8A")
-bfont5("half", "".join(G5), 5, 4.6, "#F4F4F4")
-bfont("mtime", "0123456789:", 10, 80, 9, "#FFFFFF")
-bfont("mtime_dim", "0123456789:", 10, 80, 6.5, "#C4C4C4")
 bfont("giant", "0123456789", 21, 148, 18, "#F4F4F4")
 bfont("giant_dim", "0123456789", 21, 148, 10, "#C4C4C4")
 
@@ -182,30 +110,6 @@ nfont("row22", 6, lambda i: 22 * i, 22, lambda j: (11 + 22 * j, 11), 15)
 png("track", 12, 90, path([(6, 84 - 11 * j) for j in range(8)], "#333333", 8))
 
 
-# Matrix's unlit dots, left out where text or half-size dots go
-def mhole(x, y):
-    return (
-        (200 < y < 236 and abs(x - 228) < 95)
-        or (292 < y < 324 and any(abs(x - m) < 54 for m in (128, 247, 355)))
-        or (244 < y < 292 and any(abs(x - m) < 54 for m in (247, 355)))
-    )
-
-
-png(
-    "matrix_bg",
-    456,
-    456,
-    path(
-        [
-            (8 + c * 10, 8 + q * 10)
-            for c in range(45)
-            for q in range(45)
-            if math.hypot(c * 10 - 220, q * 10 - 220) < 221 and not mhole(8 + c * 10, 8 + q * 10)
-        ],
-        "#222222",
-        6.5,
-    ),
-)
 for nm, on, of, d in (("moon", "#F4F4F4", "#4A4A4A", 9.5), ("moon_dim", "#8A8A8A", "#2C2C2C", 5.9)):
     s = f'    <BitmapFont name="{nm}">\n'
     for i in range(29):

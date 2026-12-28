@@ -1,11 +1,12 @@
 # Dots watch face: development notes
 
 A Watch Face Format (WFF) 5 digital face for the 45 mm Pixel Watch 5: Wear OS 7, API 37, 456 x 456 round.
-It is XML and images only, with no app code. All five layouts are built: Ring, Modules, Matrix, Giant and Hourly.
+It is XML and images only, with no app code. All four layouts are built: Ring, Modules, Giant and Hourly.
+A fifth, Matrix, was removed on 2026-12-28: it looked too much like the others and nothing stood out. Its last version is in commit `c1b64e8`.
 
 ## Still open
 
-- Check Matrix, Giant and Hourly on the watch. They were tested on the emulator only, with fixed weather values.
+- Check always-on for all layouts on the watch: it was off in the watch's settings when Giant and Hourly were checked.
 - Check the Row labels setting on the watch.
 - Check the assumptions below that are not marked as confirmed.
 - Before any Play release, make a private signing key. Release builds are unsigned until then. `dots-test.keystore` is public by design.
@@ -46,7 +47,7 @@ System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulat
 - Status icons sit at 12 o'clock, one at a time: airplane mode wins over Do Not Disturb. A face can't detect either.
 - Unread notifications show a bar at the bottom edge. The ring opens there when `[UNREAD_NOTIFICATION_COUNT]` is above 0. This gap is wanted, as a pointer.
 - Battery saver shows no icon, and a face can't detect it. It turns on at 15% on the test watch, so from 15% down, and not while charging, Ring and Hourly show
-  "9% low" in the accent colour. Modules, Matrix and Giant only use the colour.
+  "9% low" in the accent colour. Modules and Giant only use the colour.
 - At a Glance (Pixel Watch 4 and 5) draws over any face when it has something to say: an icon at x 199-257, y 381-441, or with text a curved
   band along the bottom edge, between radius 153 and 213. Measured on published pictures of the smaller watch, not on a 45 mm one. A face can't detect it.
   It covers Google's own faces too. The layouts don't make room for it, on purpose, because it can't be detected.
@@ -55,6 +56,8 @@ System icons on a real Pixel Watch 5 (Wear OS 7.0), which differ from the emulat
 Forecast, Rain and Steps were drawn by Google's renderer with fixed values put in place of the sources, because the emulator has no weather.
 Confirmed on the watch: Forecast matches the weather app with the right day letters, Steps shows a percentage, the Panel setting works, and the stray
 dots after the time have not come back.
+
+Checked on the watch on 2026-12-28, awake: Giant and Hourly draw correctly, with live weather.
 
 Live weather and the Hours caption (coldest to warmest) work on the watch. Taps and the rain timing work too. Taps open the front page of the weather app: it
 has no other screen that a face can open, and `Launch` can't pass a place within an app.
@@ -94,27 +97,26 @@ The watch supplies `[STEP_PERCENT]` (confirmed). The emulator gives 0 for all st
 - The time is always 5 x 7 dot digits. Small values are JetBrains Mono, 20 px or larger, shrinking only when space is tight.
 - No large weather icon.
 - Always-on: thinner dots, time, date and panel only. Limits are 15% of pixels lit and 10 MB of images.
-- One face with five layouts. Ring's panel is Month, Day, Moon, Hours, Forecast (default), Rain, Steps or Complication.
+- One face with four layouts. Ring's panel is Month, Day, Moon, Hours, Forecast (default), Rain, Steps or Complication.
 
 ## Slots
 
 WFF allows eight per face in total, and each has one fixed position, so layouts share them. All eight are allocated.
 
-| Slot | x, y, w, h | Ring | Modules | Matrix | Giant | Hourly | Default |
-|---|---|---|---|---|---|---|---|
-| 1 left | 54, 214, 144, 124 | panel | yes | yes | | | HEART_RATE |
-| 2 bottom | 104, 350, 248, 72 (Ring draws the gauge 18 lower than Modules) | yes | yes | yes | | yes | WATCH_BATTERY |
-| 3 middle | 197, 230, 100, 100 | | yes | yes | | | SUNRISE_SUNSET |
-| 4 right | 305, 230, 100, 100 | | yes | yes | yes | | STEP_COUNT |
-| 5 lower_row | 203, 313, 186, 36 | yes | | | | yes | HEART_RATE |
-| 6 upper_row | 203, 278, 186, 36 | yes | | | | | STEP_COUNT |
-| 7 lower_left | 48, 313, 155, 36 | | | | | yes | STEP_COUNT |
-| 8 side | 324, 166, 100, 58 | | | | yes | | HEART_RATE |
+| Slot | x, y, w, h | Ring | Modules | Giant | Hourly | Default |
+|---|---|---|---|---|---|---|
+| 1 left | 54, 214, 144, 124 | panel | yes | | | HEART_RATE |
+| 2 bottom | 104, 350, 248, 72 (Ring draws the gauge 18 lower than Modules) | yes | yes | | yes | WATCH_BATTERY |
+| 3 middle | 197, 230, 100, 100 | | yes | | | SUNRISE_SUNSET |
+| 4 right | 305, 230, 100, 100 | | yes | yes | | STEP_COUNT |
+| 5 lower_row | 203, 313, 186, 36 | yes | | | yes | HEART_RATE |
+| 6 upper_row | 203, 278, 186, 36 | yes | | | | STEP_COUNT |
+| 7 lower_left | 48, 313, 155, 36 | | | | yes | STEP_COUNT |
+| 8 side | 324, 166, 100, 58 | | | yes | | HEART_RATE |
 
 Weather, rain and the hourly chart are drawn by the face, because there is no default weather provider.
 
-Matrix, Giant and Hourly differ from the first mock-ups in `L.py`:
-- Matrix: all dots sit on a grid at 8 + 10 n. Text sits in holes in the background image (`mhole` in `face/images.py`). A weather line was added below the time. The second is a dot of the grid that goes round the edge (`mx_sec`).
+Giant and Hourly differ from the first mock-ups in `L.py`:
 - Giant: draws its battery itself, because slot 2 would cover the minutes. Rows as in Ring, with the label under the value.
 - Hourly: now and eight hours, the most that the watch supplies (the mock-up had ten). Coloured by weather, like Forecast, but clear hours after dark are pale blue.
 
@@ -131,12 +133,12 @@ python3 draw_edge_cases.py     # edge_cases.png
 ```
 
 - `wff.py`: the generator. It joins the parts in `face/` and writes the files. Keep its import order: it numbers the conditions in the XML.
-- `face/`: `ring`, `modules`, `matrix`, `giant` and `hourly` are the layouts. `panels` is Ring's panels, `weather` the weather words and rows,
+- `face/`: `ring`, `modules`, `giant` and `hourly` are the layouts. `panels` is Ring's panels, `weather` the weather words and rows,
   `slots` the complications, `settings` the options and strings, `images` the dot fonts, `kit` the shared XML helpers.
 - A change that should not alter the face: run `wff.py`, then `git status` must show nothing changed under `watchface/`.
 - `L.py`: first mock-ups. `face/` still imports the digits, the moon, `path` and the panel names from it.
 - `s.py`, `d.py`, `g.py`: dot fonts and helpers inherited from the mock-ups.
-- `draw_new.py`: Matrix, Giant and Hourly with edge cases (new_layouts.png).
+- `draw_new.py`: Giant and Hourly with edge cases (new_layouts.png).
 - The icons and the preview are drawn by `sim.py` at the end of `wff.py`.
 - `draw_watch_icons.py`: preview with the Pixel Watch's own icons.
 - `check_fresh.py`: used by `check.sh`. Fails when the generator was changed but not run.
@@ -145,7 +147,7 @@ python3 draw_edge_cases.py     # edge_cases.png
 Performance, measured on the emulator on 2026-12-26 (renderer CPU, ms per second, awake):
 - Ring redraws the whole screen every second, so what the panel costs counts each time. Dashed lines were the expensive part: with images instead
   (fonts `bar`, `row16`, `row22`, image `track`) Ring went from 21-31 to 8-10. Always-on draws once a minute and keeps the dashes.
-- Modules, Giant and Hourly draw nothing between minutes. Matrix draws one frame a second, about 7. Layouts that aren't selected cost nothing but load time.
+- Modules, Giant and Hourly draw nothing between minutes. Layouts that aren't selected cost nothing but load time.
 - Long expressions cost load time only: the file is parsed about 11 times when the face is set.
 - Always-on: 1.4 to 3% average pixel level, limit 15%. Giant's minutes are dimmed there, as the largest lit area.
 

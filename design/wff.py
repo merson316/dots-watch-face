@@ -1,4 +1,4 @@
-"""Generates the Dots watch face project: Ring, Modules, Matrix, Giant and Hourly. The parts are in face/."""
+"""Generates the Dots watch face project: Ring, Modules, Giant and Hourly. The parts are in face/."""
 
 import datetime, os, shutil
 from lxml import etree
@@ -10,7 +10,6 @@ from face.kit import lst
 # Keep this order: it numbers the conditions in the XML.
 from face.ring import ring
 from face.modules import modules
-from face.matrix import matrix, mx_sec
 from face.giant import giant
 from face.hourly import hourly
 from face.slots import slots
@@ -22,9 +21,8 @@ xml = (
     + "</UserConfigurations>\n<BitmapFonts>\n"
     + "".join(fonts)
     + '</BitmapFonts>\n<Scene backgroundColor="#ff000000">'
-    + lst("layout", [("ring", ring), ("modules", modules), ("matrix", matrix), ("giant", giant), ("hourly", hourly)])
+    + lst("layout", [("ring", ring), ("modules", modules), ("giant", giant), ("hourly", hourly)])
     + slots
-    + lst("layout", [("matrix", mx_sec)])
     + "</Scene>\n</WatchFace>\n"
 )
 doc = etree.fromstring(xml.encode(), etree.XMLParser(remove_blank_text=True, strip_cdata=False))
@@ -65,7 +63,7 @@ def icon(n, size, **cfg):
     im.resize((size, size), Image.LANCZOS).save(f"{RES}/drawable-nodpi/{n}.png")
 
 
-for q in ("ring", "modules", "matrix", "giant", "hourly"):
+for q in ("ring", "modules", "giant", "hourly"):
     icon("icon_" + q, 200, layout=q)
 for q in PN:
     icon("icon_panel_" + q.lower(), 200, panel=q.lower())
